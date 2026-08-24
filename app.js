@@ -16,9 +16,12 @@ const formRegister = document.getElementById('form-register');
 const formForgot = document.getElementById('form-forgot');
 const formUpdatePassword = document.getElementById('form-update-password');
 const authPending = document.getElementById('auth-pending');
+const authChecking = document.getElementById('auth-checking');
 const pendingEmail = document.getElementById('pending-user-email');
 const btnLogout = document.getElementById('btn-logout');
 const btnAuthLogout = document.getElementById('btn-auth-logout');
+
+let lastResponseText = "";
 
 const linkGoToRegister = document.getElementById('link-go-to-register');
 const linkGoToLogin = document.getElementById('link-go-to-login');
@@ -27,6 +30,8 @@ const linkForgotToLogin = document.getElementById('link-forgot-to-login');
 
 async function checkSession() {
     if (!supabaseClient) return;
+
+    showAuthForm("checking");
 
     const isRecovery = window.location.hash.includes("type=recovery");
 
@@ -95,6 +100,7 @@ function showAuthForm(view, email = "", customMsg = "", isExpired = false) {
     if (formForgot) formForgot.style.display = (view === "forgot") ? "flex" : "none";
     if (formUpdatePassword) formUpdatePassword.style.display = (view === "update-password") ? "flex" : "none";
     if (authPending) authPending.style.display = (view === "pending") ? "flex" : "none";
+    if (authChecking) authChecking.style.display = (view === "checking") ? "flex" : "none";
     
     if (view === "pending") {
         if (pendingEmail) pendingEmail.textContent = email;
@@ -503,6 +509,10 @@ btnAvaliarIa.addEventListener('click', async () => {
         return;
     }
     
+    // Clear previous results
+    iaOutputContainer.innerHTML = '';
+    lastResponseText = '';
+    
     // UI state loading
     iaStatePrompt.classList.remove('active');
     iaStateResults.classList.remove('active');
@@ -590,6 +600,9 @@ Avalie este rascunho de Semente de Futuro seguindo o tom, rigor e os critérios 
             throw new Error('A API retornou uma resposta vazia.');
         }
         
+        // Save the raw response text for clipboard copying
+        lastResponseText = responseText;
+        
         // Render markdown
         iaOutputContainer.innerHTML = marked.parse(responseText);
         
@@ -602,6 +615,7 @@ Avalie este rascunho de Semente de Futuro seguindo o tom, rigor e os critérios 
         apiErrorMessage.textContent = `Erro ao comunicar com o Gemini: ${error.message}. Verifique as configurações de API Key e tente novamente.`;
         iaStateLoading.classList.remove('active');
         iaStateError.classList.add('active');
+        lastResponseText = '';
     }
 });
 
@@ -629,6 +643,43 @@ if (btnClearFields) {
 btnRetryEval.addEventListener('click', () => {
     btnAvaliarIa.click();
 });
+
+const btnCopyResults = document.getElementById('btn-copy-results');
+const btnClearResults = document.getElementById('btn-clear-results');
+
+if (btnCopyResults) {
+    btnCopyResults.addEventListener('click', () => {
+        const textToCopy = lastResponseText || iaOutputContainer.innerText;
+        if (!textToCopy) return;
+
+        navigator.clipboard.writeText(textToCopy).then(() => {
+            const originalHTML = btnCopyResults.innerHTML;
+            btnCopyResults.innerHTML = '<i class="fa-solid fa-check"></i> Copiado!';
+            btnCopyResults.style.backgroundColor = 'var(--success)';
+            btnCopyResults.style.color = '#ffffff';
+            setTimeout(() => {
+                btnCopyResults.innerHTML = originalHTML;
+                btnCopyResults.style.backgroundColor = '';
+                btnCopyResults.style.color = '';
+            }, 2000);
+        }).catch(err => {
+            console.error('Erro ao copiar:', err);
+            alert('Não foi possível copiar os resultados automaticamente.');
+        });
+    });
+}
+
+if (btnClearResults) {
+    btnClearResults.addEventListener('click', () => {
+        iaOutputContainer.innerHTML = '';
+        lastResponseText = '';
+        if (geminiApiKey) {
+            updateIaState(true);
+        } else {
+            updateIaState(false);
+        }
+    });
+}
 
 // Theme Toggle Logic
 const btnToggleTheme = document.getElementById("btn-toggle-theme");

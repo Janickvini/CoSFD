@@ -1,0 +1,543 @@
+/* ==========================================================================
+   Copiloto SFD 2.0.1a — TEMA DE NATAL (Inspirado em VJ Futuros v2.1.1a)
+   Paleta: Verde Pinheiro, Vermelho Rubi, Dourado Champanhe & Céu Estrelado
+   100% Estático — Zero loops de animação contínua / zero consumo em repouso
+   ========================================================================== */
+
+:root {
+    /* Dark Mode: Noite de Natal (Céu Estrelado, Pinheiro Profundo, Rubi e Dourado) */
+    --bg-main: #07130e;
+    --bg-secondary: #0e2018;
+    --bg-card: #0e2018;
+    --bg-tertiary: #162e23;
+    --bg-glass: rgba(13, 30, 22, 0.80);
+    --bg-subcard: rgba(7, 18, 13, 0.58);
+    --bg-subcard-hover: rgba(18, 38, 29, 0.82);
+
+    --border-color: rgba(230, 193, 108, 0.28);
+    --border-soft: rgba(230, 193, 108, 0.12);
+    --border-active: #e6c16c;
+
+    --text-primary: #f7f3e8;
+    --text-secondary: #c1d3c9;
+    --text-muted: #849f91;
+
+    /* Acentos Natalinos */
+    --accent: #e6c16c;
+    --accent-hover: #f5d88e;
+    --accent-glow: rgba(230, 193, 108, 0.22);
+    --gradient-primary: linear-gradient(135deg, #b82232 0%, #921724 100%);
+    --gradient-hover: linear-gradient(135deg, #cf293b 0%, #a81c2c 100%);
+    --btn-primary-text: #ffffff;
+
+    --success: #37a37e;
+    --warning: #e6c16c;
+    --danger: #df5b69;
+
+    --natal-crimson: #c22536;
+    --natal-crimson-soft: rgba(194, 37, 54, 0.20);
+    --natal-pine: #1b4d37;
+    --natal-gold: #e6c16c;
+    --natal-gold-bright: #f7de9c;
+    --natal-gold-soft: rgba(230, 193, 108, 0.14);
+
+    --shadow-glass: 0 10px 30px rgba(0, 0, 0, 0.36);
+}
+
+body.light-theme {
+    /* Light Mode: Manhã de Natal (Pinheiro Suave, Neve, Rubi e Dourado Antigo) */
+    --bg-main: #d8e8df;
+    --bg-secondary: #f5faf6;
+    --bg-card: #f5faf6;
+    --bg-tertiary: #c9dfd2;
+    --bg-glass: rgba(248, 252, 249, 0.88);
+    --bg-subcard: rgba(22, 86, 56, 0.05);
+    --bg-subcard-hover: #ffffff;
+
+    --border-color: rgba(176, 128, 36, 0.30);
+    --border-soft: rgba(20, 82, 54, 0.12);
+    --border-active: #a31b2b;
+
+    --text-primary: #10281d;
+    --text-secondary: #2e4d3e;
+    --text-muted: #527062;
+
+    --accent: #a31b2b;
+    --accent-hover: #861522;
+    --accent-glow: rgba(176, 128, 36, 0.18);
+    --gradient-primary: linear-gradient(135deg, #b82232 0%, #921724 100%);
+    --gradient-hover: linear-gradient(135deg, #cf293b 0%, #a81c2c 100%);
+    --btn-primary-text: #ffffff;
+
+    --success: #185c3d;
+    --warning: #b58020;
+    --danger: #a31b2b;
+
+    --natal-crimson: #a31b2b;
+    --natal-crimson-soft: rgba(163, 27, 43, 0.11);
+    --natal-pine: #185c3d;
+    --natal-gold: #b58020;
+    --natal-gold-bright: #9c6c14;
+    --natal-gold-soft: rgba(181, 128, 32, 0.12);
+
+    --shadow-glass: 0 8px 26px rgba(16, 56, 38, 0.09);
+}
+
+/* ==========================================================================
+   Fundo Atmosférico + Céu Estrelado + Flocos de Neve Estáticos (Zero CPU)
+   ========================================================================== */
+body:not(.light-theme) {
+    background:
+        radial-gradient(circle at 82% 10%, rgba(230, 193, 108, 0.10) 0%, transparent 38%),
+        radial-gradient(circle at 18% 88%, rgba(194, 37, 54, 0.12) 0%, transparent 44%),
+        linear-gradient(155deg, #061018 0%, #0a1b15 48%, #130e13 100%) !important;
+}
+
+body.light-theme {
+    background:
+        radial-gradient(circle at 84% 12%, rgba(181, 128, 32, 0.10) 0%, transparent 40%),
+        radial-gradient(circle at 18% 82%, rgba(24, 92, 61, 0.16) 0%, transparent 48%),
+        linear-gradient(155deg, #cde2d6 0%, #dfece4 54%, #efe5e0 100%) !important;
+}
+
+.main-content {
+    background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='260' viewBox='0 0 1200 260' fill='none'%3E%3Cg fill='%23f7de9c'%3E%3Ccircle cx='72' cy='38' r='1.3' opacity='0.65'/%3E%3Ccircle cx='148' cy='76' r='0.9' opacity='0.38'/%3E%3Ccircle cx='236' cy='28' r='1.5' opacity='0.72'/%3E%3Ccircle cx='318' cy='62' r='1.0' opacity='0.44'/%3E%3Ccircle cx='402' cy='22' r='1.2' opacity='0.62'/%3E%3Ccircle cx='478' cy='84' r='1.0' opacity='0.35'/%3E%3Ccircle cx='548' cy='34' r='1.6' opacity='0.82'/%3E%3Ccircle cx='622' cy='70' r='1.1' opacity='0.48'/%3E%3Ccircle cx='698' cy='26' r='1.4' opacity='0.78'/%3E%3Ccircle cx='768' cy='66' r='1.1' opacity='0.52'/%3E%3Ccircle cx='842' cy='30' r='1.6' opacity='0.86'/%3E%3Ccircle cx='912' cy='78' r='1.2' opacity='0.55'/%3E%3Ccircle cx='976' cy='24' r='1.5' opacity='0.85'/%3E%3Ccircle cx='1044' cy='58' r='1.2' opacity='0.62'/%3E%3Ccircle cx='1118' cy='36' r='1.4' opacity='0.78'/%3E%3Ccircle cx='204' cy='128' r='0.9' opacity='0.24'/%3E%3Ccircle cx='446' cy='142' r='0.9' opacity='0.22'/%3E%3Ccircle cx='732' cy='132' r='1.0' opacity='0.28'/%3E%3Ccircle cx='996' cy='126' r='1.0' opacity='0.30'/%3E%3Cpath d='M236 21L237.2 26.8L243 28L237.2 29.2L236 35L234.8 29.2L229 28L234.8 26.8L236 21Z' opacity='0.62'/%3E%3Cpath d='M548 25L549.5 32.5L557 34L549.5 35.5L548 43L546.5 35.5L539 34L546.5 32.5L548 25Z' opacity='0.78'/%3E%3Cpath d='M842 21L843.5 28.5L851 30L843.5 31.5L842 39L840.5 31.5L833 30L840.5 28.5L842 21Z' opacity='0.84'/%3E%3Cpath d='M976 16L977.4 22.6L984 24L977.4 25.4L976 32L974.6 25.4L968 24L974.6 22.6L976 16Z' opacity='0.76'/%3E%3Cpath d='M698 20L699 24.8L704 26L699 27.2L698 32L697 27.2L692 26L697 24.8L698 20Z' opacity='0.65'/%3E%3C/g%3E%3Cpath d='M698 26L768 66L842 30L912 78L976 24L1044 58' stroke='%23f7de9c' stroke-opacity='0.14' stroke-width='0.8'/%3E%3C/svg%3E"),
+        radial-gradient(ellipse 36% 180px at 88% 72px, rgba(230, 193, 108, 0.16) 0%, transparent 72%),
+        linear-gradient(180deg, rgba(4, 15, 32, 0.90) 0%, rgba(7, 23, 34, 0.58) 125px, rgba(10, 27, 21, 0) 310px),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180' fill='none'%3E%3Cg stroke='%23e6c16c' stroke-opacity='0.06' stroke-width='1.2' stroke-linecap='round'%3E%3Cpath d='M90 18V162M18 90H162M39 39L141 141M141 39L39 141'/%3E%3Cpath d='M90 36L78 24M90 36L102 24M90 144L78 156M90 144L102 156M36 90L24 78M36 90L24 102M144 90L156 78M144 90L156 102'/%3E%3Ccircle cx='90' cy='90' r='16'/%3E%3C/g%3E%3C/svg%3E"),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120' fill='none'%3E%3Cg stroke='%23e6c16c' stroke-opacity='0.05' stroke-width='1.1' stroke-linecap='round'%3E%3Cpath d='M60 12V108M12 60H108M26 26L94 94M94 26L26 94'/%3E%3Ccircle cx='60' cy='60' r='10'/%3E%3C/g%3E%3C/svg%3E");
+    background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat;
+    background-position: top center, top right, top center, right 18px bottom 18px, left 18px bottom 48px;
+    background-size: 100% 260px, 100% 240px, 100% 320px, 180px 180px, 120px 120px;
+}
+
+body.light-theme .main-content {
+    background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='240' viewBox='0 0 1200 240' fill='none'%3E%3Cg stroke='%23b58020' stroke-opacity='0.20' stroke-width='1.1' stroke-linecap='round'%3E%3Cpath d='M620 26V54M606 40H634M610 30L630 50M630 30L610 50'/%3E%3Cpath d='M792 66V88M781 77H803M784 69L800 85M800 69L784 85'/%3E%3Cpath d='M936 22V48M923 35H949M927 26L945 44M945 26L927 44'/%3E%3C/g%3E%3Cg fill='%23b58020' fill-opacity='0.34'%3E%3Cpath d='M716 24L717.5 30.5L724 32L717.5 33.5L716 40L714.5 33.5L708 32L714.5 30.5L716 24Z'/%3E%3Cpath d='M1020 34L1021.3 39.7L1027 41L1021.3 42.3L1020 48L1018.7 42.3L1013 41L1018.7 39.7L1020 34Z'/%3E%3Ccircle cx='548' cy='38' r='1.6'/%3E%3Ccircle cx='866' cy='46' r='1.5'/%3E%3Ccircle cx='1090' cy='32' r='1.5'/%3E%3C/g%3E%3C/svg%3E"),
+        radial-gradient(ellipse 36% 170px at 88% 72px, rgba(181, 128, 32, 0.14) 0%, transparent 72%),
+        linear-gradient(180deg, rgba(186, 217, 206, 0.72) 0%, rgba(208, 229, 219, 0.36) 135px, rgba(223, 236, 228, 0) 300px),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180' fill='none'%3E%3Cg stroke='%23185c3d' stroke-opacity='0.07' stroke-width='1.2' stroke-linecap='round'%3E%3Cpath d='M90 18V162M18 90H162M39 39L141 141M141 39L39 141'/%3E%3Cpath d='M90 36L78 24M90 36L102 24M90 144L78 156M90 144L102 156M36 90L24 78M36 90L24 102M144 90L156 78M144 90L156 102'/%3E%3Ccircle cx='90' cy='90' r='16'/%3E%3C/g%3E%3C/svg%3E"),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120' fill='none'%3E%3Cg stroke='%23b58020' stroke-opacity='0.07' stroke-width='1.1' stroke-linecap='round'%3E%3Cpath d='M60 12V108M12 60H108M26 26L94 94M94 26L26 94'/%3E%3Ccircle cx='60' cy='60' r='10'/%3E%3C/g%3E%3C/svg%3E");
+    background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat;
+    background-position: top center, top right, top center, right 18px bottom 18px, left 18px bottom 48px;
+    background-size: 100% 240px, 100% 230px, 100% 300px, 180px 180px, 120px 120px;
+}
+
+/* Fita natalina dourada/rubi/pinheiro no topo da tela */
+body::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    z-index: 1200;
+    pointer-events: none;
+    background: linear-gradient(
+        90deg,
+        var(--natal-pine) 0%,
+        var(--natal-gold) 22%,
+        var(--natal-crimson) 50%,
+        var(--natal-gold) 78%,
+        var(--natal-pine) 100%
+    );
+    box-shadow: 0 1px 10px rgba(230, 193, 108, 0.32);
+}
+
+/* ==========================================================================
+   Sidebar: Pinheiro, Micro-Luzes, Selo Boas Festas e Silhueta de Pinheiros
+   ========================================================================== */
+.sidebar {
+    position: relative;
+    border-right: 1px solid var(--border-color) !important;
+}
+
+body:not(.light-theme) .sidebar {
+    background:
+        radial-gradient(circle at 50% 0%, rgba(230, 193, 108, 0.10) 0%, transparent 42%),
+        linear-gradient(180deg, rgba(14, 33, 27, 0.94) 0%, rgba(9, 22, 17, 0.92) 100%) !important;
+}
+
+body.light-theme .sidebar {
+    background:
+        radial-gradient(circle at 50% 0%, rgba(181, 128, 32, 0.09) 0%, transparent 40%),
+        linear-gradient(180deg, rgba(208, 231, 217, 0.96) 0%, rgba(196, 222, 207, 0.94) 100%) !important;
+    border-right: 1px solid rgba(181, 128, 32, 0.30) !important;
+}
+
+/* Micro-luzes estáticas douradas, rubi e pinheiro no topo da sidebar */
+.sidebar::before {
+    content: '';
+    position: absolute;
+    top: 8px;
+    left: 18px;
+    right: 18px;
+    height: 6px;
+    pointer-events: none;
+    background-image:
+        radial-gradient(circle, var(--natal-gold) 1.6px, transparent 2.6px),
+        radial-gradient(circle, var(--natal-crimson) 1.5px, transparent 2.5px),
+        radial-gradient(circle, #3ea875 1.5px, transparent 2.5px);
+    background-size: 48px 6px;
+    background-position: 0 0, 16px 0, 32px 0;
+    background-repeat: repeat-x;
+    opacity: 0.72;
+}
+
+.brand-header {
+    border-bottom: 1px solid rgba(230, 193, 108, 0.22) !important;
+}
+
+.logo-icon {
+    background: linear-gradient(135deg, var(--natal-gold-bright), var(--natal-gold)) !important;
+    -webkit-background-clip: text !important;
+    -webkit-text-fill-color: transparent !important;
+    filter: drop-shadow(0 0 8px rgba(230, 193, 108, 0.50)) !important;
+}
+
+body.light-theme .logo-icon {
+    background: linear-gradient(135deg, var(--natal-crimson), var(--natal-gold)) !important;
+    -webkit-background-clip: text !important;
+    -webkit-text-fill-color: transparent !important;
+    filter: none !important;
+}
+
+.logo-text {
+    background: linear-gradient(135deg, #f7f3e8, #f7de9c) !important;
+    -webkit-background-clip: text !important;
+    -webkit-text-fill-color: transparent !important;
+}
+
+body.light-theme .logo-text {
+    background: linear-gradient(135deg, #10281d, #a31b2b) !important;
+    -webkit-background-clip: text !important;
+    -webkit-text-fill-color: transparent !important;
+}
+
+.logo-sub {
+    color: var(--natal-gold) !important;
+}
+
+body.light-theme .logo-sub {
+    color: var(--natal-pine) !important;
+}
+
+/* Selo Boas Festas com Estrela de Belém + Ramo de Azevinho */
+.natal-badge {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    width: fit-content;
+    padding: 4px 11px;
+    border-radius: 999px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    color: var(--natal-gold-bright);
+    background: linear-gradient(135deg, rgba(194, 37, 54, 0.24) 0%, rgba(27, 77, 55, 0.36) 100%);
+    border: 1px solid rgba(230, 193, 108, 0.48);
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(247, 222, 156, 0.18);
+}
+
+body.light-theme .natal-badge {
+    color: var(--natal-pine);
+    background: linear-gradient(135deg, rgba(248, 252, 249, 0.85) 0%, rgba(181, 128, 32, 0.12) 100%);
+    border: 1px solid rgba(181, 128, 32, 0.45);
+    box-shadow: 0 2px 8px rgba(16, 56, 38, 0.08);
+}
+
+.natal-badge-star {
+    color: var(--natal-gold-bright);
+    flex-shrink: 0;
+    filter: drop-shadow(0 0 4px rgba(230, 193, 108, 0.55));
+}
+
+body.light-theme .natal-badge-star {
+    color: var(--natal-gold);
+    filter: none;
+}
+
+.natal-badge-holly {
+    flex-shrink: 0;
+}
+
+/* Abas de navegação com detalhe rubi e borda dourada */
+.nav-item.active {
+    background: linear-gradient(90deg, var(--natal-crimson-soft) 0%, rgba(230, 193, 108, 0.10) 100%) !important;
+    border-color: rgba(230, 193, 108, 0.42) !important;
+    border-left: 3px solid var(--natal-gold) !important;
+}
+
+.nav-item.active i {
+    color: var(--natal-gold) !important;
+}
+
+body.light-theme .nav-item.active {
+    background: linear-gradient(90deg, rgba(163, 27, 43, 0.11) 0%, rgba(255, 255, 255, 0.72) 100%) !important;
+    border-color: rgba(181, 128, 32, 0.42) !important;
+    border-left: 3px solid var(--natal-crimson) !important;
+}
+
+body.light-theme .nav-item.active i {
+    color: var(--natal-crimson) !important;
+}
+
+/* Silhueta sutil de pinheiros em marca d'água no rodapé da sidebar */
+.sidebar-footer {
+    position: relative;
+    padding-bottom: 10px;
+    border-top: 1px solid rgba(230, 193, 108, 0.20) !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='46' viewBox='0 0 240 46' fill='none'%3E%3Cg fill='%23e6c16c' fill-opacity='0.09'%3E%3Cpolygon points='18,12 6,46 30,46'/%3E%3Cpolygon points='40,20 30,46 50,46'/%3E%3Cpolygon points='66,8 52,46 80,46'/%3E%3Cpolygon points='172,16 160,46 184,46'/%3E%3Cpolygon points='198,6 184,46 212,46'/%3E%3Cpolygon points='222,18 212,46 232,46'/%3E%3C/g%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: center bottom;
+    background-size: 100% auto;
+}
+
+body.light-theme .sidebar-footer {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='46' viewBox='0 0 240 46' fill='none'%3E%3Cg fill='%23185c3d' fill-opacity='0.11'%3E%3Cpolygon points='18,12 6,46 30,46'/%3E%3Cpolygon points='40,20 30,46 50,46'/%3E%3Cpolygon points='66,8 52,46 80,46'/%3E%3Cpolygon points='172,16 160,46 184,46'/%3E%3Cpolygon points='198,6 184,46 212,46'/%3E%3Cpolygon points='222,18 212,46 232,46'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* ==========================================================================
+   Cabeçalho das Seções + Estrela de Belém
+   ========================================================================== */
+.section-header::after {
+    background: linear-gradient(
+        to right,
+        var(--natal-crimson) 0%,
+        var(--natal-gold) 45%,
+        rgba(230, 193, 108, 0.22) 78%,
+        transparent 100%
+    ) !important;
+    height: 2px !important;
+}
+
+.section-title::before {
+    background: linear-gradient(180deg, var(--natal-gold-bright) 0%, var(--natal-crimson) 100%) !important;
+    box-shadow: 0 0 10px rgba(230, 193, 108, 0.55) !important;
+}
+
+.natal-star-inline {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 36px;
+    color: #f6dc93;
+    flex-shrink: 0;
+    filter: drop-shadow(0 0 10px rgba(246, 220, 147, 0.72));
+}
+
+.natal-star-inline svg {
+    width: 100%;
+    height: 100%;
+}
+
+body.light-theme .natal-star-inline {
+    color: #b57d18;
+    filter: drop-shadow(0 2px 6px rgba(181, 125, 24, 0.38));
+}
+
+/* ==========================================================================
+   Faixa Sazonal de Boas Festas
+   ========================================================================== */
+.natal-season-banner {
+    display: flex !important;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 16px;
+    border-radius: 10px;
+    border: 1px solid rgba(230, 193, 108, 0.36);
+    background: linear-gradient(90deg, rgba(194, 37, 54, 0.16) 0%, rgba(16, 40, 30, 0.78) 45%, rgba(230, 193, 108, 0.12) 100%);
+    box-shadow: inset 0 1px 0 rgba(247, 222, 156, 0.14);
+}
+
+body.light-theme .natal-season-banner {
+    border: 1px solid rgba(181, 128, 32, 0.36);
+    background: linear-gradient(90deg, rgba(163, 27, 43, 0.08) 0%, rgba(250, 253, 250, 0.92) 45%, rgba(181, 128, 32, 0.11) 100%);
+    box-shadow: 0 3px 12px rgba(16, 56, 38, 0.05);
+}
+
+.natal-banner-holly {
+    flex-shrink: 0;
+}
+
+.natal-season-text {
+    font-size: 0.82rem;
+    line-height: 1.45;
+    color: var(--text-secondary);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 10px;
+}
+
+.natal-season-text strong {
+    color: var(--natal-gold-bright);
+    font-weight: 700;
+}
+
+body.light-theme .natal-season-text strong {
+    color: var(--natal-crimson);
+}
+
+.natal-season-sep {
+    color: var(--natal-gold);
+    font-size: 0.7rem;
+}
+
+/* ==========================================================================
+   Cards, Botões, Inputs & Controles Natalinos
+   ========================================================================== */
+.glass-card {
+    border-color: var(--border-color) !important;
+}
+
+.glass-card:hover {
+    border-color: rgba(230, 193, 108, 0.52) !important;
+}
+
+body.light-theme .glass-card:hover {
+    border-color: rgba(181, 128, 32, 0.50) !important;
+}
+
+.btn-primary, .btn-accent {
+    background: linear-gradient(135deg, #b82232 0%, #921724 100%) !important;
+    color: #ffffff !important;
+    border: 1px solid rgba(230, 193, 108, 0.55) !important;
+    box-shadow: 0 4px 14px rgba(163, 27, 43, 0.28), inset 0 1px 0 rgba(247, 222, 156, 0.22) !important;
+}
+
+.btn-primary:hover:not(:disabled), .btn-accent:hover:not(:disabled) {
+    background: linear-gradient(135deg, #cf293b 0%, #a81c2c 100%) !important;
+    color: #ffffff !important;
+    border-color: var(--natal-gold-bright) !important;
+    box-shadow: 0 6px 18px rgba(194, 37, 54, 0.38) !important;
+}
+
+#btn-toggle-theme {
+    background: rgba(230, 193, 108, 0.16) !important;
+    border: 1.5px solid rgba(230, 193, 108, 0.55) !important;
+    color: #f7de9c !important;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25) !important;
+}
+
+#btn-toggle-theme:hover {
+    background: var(--natal-crimson) !important;
+    color: #ffffff !important;
+    border-color: var(--natal-gold) !important;
+}
+
+body.light-theme #btn-toggle-theme {
+    background: #185c3d !important;
+    border: 1.5px solid rgba(181, 128, 32, 0.72) !important;
+    color: #f7f3e8 !important;
+    box-shadow: 0 3px 10px rgba(16, 56, 38, 0.22) !important;
+}
+
+body.light-theme #btn-toggle-theme:hover {
+    background: var(--natal-crimson) !important;
+    border-color: var(--natal-gold) !important;
+    color: #ffffff !important;
+}
+
+.disclaimer-banner {
+    background: var(--bg-subcard) !important;
+    border-color: rgba(230, 193, 108, 0.28) !important;
+}
+
+.model-guide-box {
+    border-left-color: var(--natal-gold) !important;
+}
+
+body.light-theme .model-guide-box {
+    border-left-color: var(--natal-crimson) !important;
+}
+
+.error-tip-card {
+    background: var(--bg-subcard) !important;
+    border-color: rgba(230, 193, 108, 0.38) !important;
+}
+
+.markdown-body h3 {
+    color: var(--natal-gold-bright) !important;
+}
+
+body.light-theme .markdown-body h3 {
+    color: var(--natal-crimson) !important;
+}
+
+/* Tela de Login mantida no padrão clássico (sem estilização natalina) */
+#auth-overlay .glass-card,
+#auth-overlay .glass-card:hover {
+    background: rgba(26, 32, 48, 0.9) !important;
+    border-color: rgba(148, 163, 184, 0.18) !important;
+}
+
+#auth-overlay .btn-primary,
+#auth-overlay button[type="submit"] {
+    background: linear-gradient(135deg, #4A58D1 0%, #2B6CB0 100%) !important;
+    border: none !important;
+    color: #ffffff !important;
+    box-shadow: none !important;
+}
+
+#auth-overlay .btn-primary:hover,
+#auth-overlay button[type="submit"]:hover {
+    background: linear-gradient(135deg, #5C67DE 0%, #3182CE 100%) !important;
+    box-shadow: 0 5px 16px rgba(92, 103, 222, 0.35) !important;
+}
+
+#auth-overlay .form-input:focus {
+    border-color: #5C67DE !important;
+    box-shadow: 0 0 0 3px rgba(92, 103, 222, 0.14) !important;
+}
+
+/* Seletor de Aparência com Lista Flutuante no Tema de Natal */
+.floating-theme-trigger {
+    background: linear-gradient(135deg, rgba(194, 37, 54, 0.22) 0%, rgba(22, 46, 35, 0.92) 100%) !important;
+    border: 1.5px solid rgba(230, 193, 108, 0.55) !important;
+    color: #f7f3e8 !important;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.28) !important;
+}
+
+.floating-theme-trigger:hover {
+    border-color: var(--natal-gold-bright) !important;
+}
+
+body.light-theme .floating-theme-trigger {
+    background: #ffffff !important;
+    border: 1.5px solid rgba(181, 128, 32, 0.65) !important;
+    color: #10281d !important;
+    box-shadow: 0 3px 10px rgba(16, 56, 38, 0.12) !important;
+}
+
+body.light-theme .floating-theme-trigger:hover {
+    border-color: var(--natal-crimson) !important;
+    color: var(--natal-crimson) !important;
+}
+
+.floating-theme-menu {
+    background: rgba(13, 30, 22, 0.97) !important;
+    border-color: rgba(230, 193, 108, 0.48) !important;
+}
+
+body.light-theme .floating-theme-menu {
+    background: #f9fcf9 !important;
+    border-color: rgba(181, 128, 32, 0.48) !important;
+}
+
+.floating-theme-option.active {
+    background: linear-gradient(90deg, var(--natal-crimson-soft) 0%, rgba(230, 193, 108, 0.14) 100%) !important;
+    color: var(--natal-gold-bright) !important;
+}
+
+body.light-theme .floating-theme-option.active {
+    color: var(--natal-crimson) !important;
+}
+
+body.light-theme .floating-theme-switcher .fa-holly-berry {
+    color: var(--natal-crimson) !important;
+}

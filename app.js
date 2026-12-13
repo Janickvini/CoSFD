@@ -89,11 +89,27 @@ async function fetchProfileAndSetupUI(user) {
         showAuthForm("pending", user.email, customMsg, isExpired);
     } else {
         hideAuthOverlay();
+        
+        // Exibe a aba de administrador se for admin
+        const navAdmin = document.getElementById("nav-item-admin");
+        if (data.is_admin) {
+            if (navAdmin) navAdmin.style.display = "block";
+            loadAdminUsersList();
+        } else {
+            if (navAdmin) navAdmin.style.display = "none";
+        }
+
+        if (window.location.hash === "#versao-antiga" && typeof openClassicVersion === "function") {
+            openClassicVersion(false);
+        }
     }
 }
 
 function showAuthForm(view, email = "", customMsg = "", isExpired = false) {
     if (authOverlay) authOverlay.style.display = "flex";
+    if (view !== "checking" && typeof closeClassicVersion === "function") {
+        closeClassicVersion(false, true);
+    }
     
     if (formLogin) formLogin.style.display = (view === "login") ? "flex" : "none";
     if (formRegister) formRegister.style.display = (view === "register") ? "flex" : "none";
@@ -274,8 +290,187 @@ if (btnLogout) {
     });
 }
 
+// Carrega a lista de usuários pendentes e aprovados no Painel do Administrador
+async function loadAdminUsersList() {
+    const tbodyPending = document.getElementById("tbody-pending-users");
+    const tbodyApproved = document.getElementById("tbody-approved-users");
+    if (!tbodyPending || !tbodyApproved) return;
+    
+    tbodyPending.innerHTML = "";
+    tbodyApproved.innerHTML = "";
+
+    const { data: users, error } = await supabaseClient
+        .from('profiles')
+        .select('*')
+        .order('email', { ascending: true });
+    
+    if (error) {
+        console.error("Erro ao listar usuários:", error);
+        return;
+    }
+
+    users.forEach(user => {
+        if (user.id === currentUser.id) {
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+                <td>${user.email} (Você)</td>
+                <td style="text-align: center;"><span class="badge" style="background: var(--success); color: white;">ADMIN</span></td>
+                <td style="text-align: center;"><span style="color: var(--text-muted); font-size: 0.9rem;">Vitalício</span></td>
+                <td style="text-align: center; color: var(--text-muted); font-size: 0.8rem; font-style: italic;">Inalterável</td>
+            `;
+            tbodyApproved.appendChild(tr);
+            return;
+        }
+
+        const tr = document.createElement("tr");
+        if (!user.is_aproved_sfd) {
+            // Usuários pendentes de aprovação para SFD
+            tr.innerHTML = `
+                <td>${user.email}</td>
+                <td style="text-align: center;">
+                    <select class="custom-select duration-select" data-id="${user.id}">
+                        <option value="lifetime">Vitalício</option>
+                        <option value="1h">1 hora</option>
+                        <option value="1d">1 dia</option>
+                        <option value="7d">7 dias</option>
+                        <option value="30d">30 dias</option>
+                    </select>
+                </td>
+                <td style="text-align: center;">
+                    <button class="btn btn-success btn-small btn-approve-user" data-id="${user.id}">
+                        <i class="fa-solid fa-check"></i> Aprovar
+                    </button>
+                </td>
+            `;
+            tbodyPending.appendChild(tr);
+        } else {
+            // Usuários aprovados para SFD
+            const badge = user.is_admin ? "ADMIN" : "USUÁRIO";
+            const badgeColor = user.is_admin ? "var(--success)" : "rgba(255,255,255,0.08)";
+            const badgeTextColor = user.is_admin ? "#ffffff" : "var(--text-primary)";
+            const roleBtnText = user.is_admin ? "Remover Admin" : "Tornar Admin";
+            
+            let validityText = "";
+            if (!user.expires_at_sfd) {
+                validityText = `<span style="color: var(--text-muted); font-size: 0.9rem;">Vitalício</span>`;
+            } else {
+                const expiryDate = new Date(user.expires_at_sfd);
+                const now = new Date();
+                const formattedDate = expiryDate.toLocaleString();
+                if (expiryDate < now) {
+                    validityText = `<span style="color: var(--danger); font-weight: 600; font-size: 0.9rem;"><i class="fa-solid fa-hourglass-end"></i> Expirado (${formattedDate})</span>`;
+                } else {
+                    validityText = `<span style="font-weight: 500; font-size: 0.9rem;">${formattedDate}</span>`;
+                }
+            }
+            
+            tr.innerHTML = `
+                <td>${user.email}</td>
+                <td style="text-align: center;">
+                    <span class="badge" style="background: ${badgeColor}; color: ${badgeTextColor} !important;">${badge}</span>
+                </td>
+                <td style="text-align: center;">
+                    ${validityText}
+                </td>
+                <td style="text-align: center; display: flex; gap: 0.5rem; justify-content: center; align-items: center;">
+                    <button class="btn btn-secondary btn-small btn-toggle-admin-user" data-id="${user.id}" data-admin="${user.is_admin}">
+                        ${roleBtnText}
+                    </button>
+                    <button class="btn btn-danger btn-small btn-reject-user" data-id="${user.id}">
+                        <i class="fa-solid fa-user-slash"></i> Revogar
+                    </button>
+                </td>
+            `;
+            tbodyApproved.appendChild(tr);
+        }
+    });
+
+    // Eventos administrativos
+    document.querySelectorAll(".btn-approve-user").forEach(btn => {
+        btn.addEventListener("click", async () => {
+            const userId = btn.getAttribute("data-id");
+            const selectDuration = document.querySelector(`.duration-select[data-id="${userId}"]`);
+            const duration = selectDuration ? selectDuration.value : "lifetime";
+            
+            let expires_at = null;
+            if (duration !== "lifetime") {
+                const now = Date.now();
+                let durationMs = 0;
+                if (duration === "1h") durationMs = 60 * 60 * 1000;
+                else if (duration === "1d") durationMs = 24 * 60 * 60 * 1000;
+                else if (duration === "7d") durationMs = 7 * 24 * 60 * 60 * 1000;
+                else if (duration === "30d") durationMs = 30 * 24 * 60 * 60 * 1000;
+                
+                expires_at = new Date(now + durationMs).toISOString();
+            }
+            
+            const { error } = await supabaseClient
+                .from('profiles')
+                .update({ is_aproved_sfd: true, expires_at_sfd: expires_at })
+                .eq('id', userId);
+                
+            if (error) {
+                alert("Erro ao aprovar usuário: " + error.message);
+            } else {
+                loadAdminUsersList();
+            }
+        });
+    });
+
+    document.querySelectorAll(".btn-reject-user").forEach(btn => {
+        btn.addEventListener("click", async () => {
+            if (confirm("Tem certeza que deseja revogar o acesso deste usuário ao Copiloto SFD?")) {
+                const userId = btn.getAttribute("data-id");
+                const { error } = await supabaseClient
+                    .from('profiles')
+                    .update({ is_aproved_sfd: false })
+                    .eq('id', userId);
+                if (error) {
+                    alert("Erro ao revogar usuário: " + error.message);
+                } else {
+                    loadAdminUsersList();
+                }
+            }
+        });
+    });
+
+    document.querySelectorAll(".btn-toggle-admin-user").forEach(btn => {
+        btn.addEventListener("click", async () => {
+            const userId = btn.getAttribute("data-id");
+            const isAdmin = btn.getAttribute("data-admin") === "true";
+            const { error } = await supabaseClient
+                .from('profiles')
+                .update({ is_admin: !isAdmin })
+                .eq('id', userId);
+            if (error) {
+                alert("Erro ao alterar privilégio: " + error.message);
+            } else {
+                loadAdminUsersList();
+            }
+        });
+    });
+}
+
 // Start Auth Session Check
 checkSession();
+
+// Sidebar Navigation switching logic
+const navItems = document.querySelectorAll(".sidebar .nav-menu .nav-item");
+navItems.forEach(item => {
+    item.addEventListener("click", () => {
+        const targetId = item.getAttribute("data-target");
+        if (!targetId) return; // Ignore logout menu trigger
+        
+        navItems.forEach(i => i.classList.remove("active"));
+        item.classList.add("active");
+        
+        const sections = document.querySelectorAll(".content-section");
+        sections.forEach(s => s.classList.remove("active"));
+        
+        const targetSection = document.getElementById(targetId);
+        if (targetSection) targetSection.classList.add("active");
+    });
+});
 
 // DOM Elements
 const tituloInput = document.getElementById('titulo-input');
@@ -305,6 +500,10 @@ const iaStatePrompt = document.getElementById('ia-state-prompt');
 const iaStateLoading = document.getElementById('ia-state-loading');
 const iaStateResults = document.getElementById('ia-state-results');
 const iaStateError = document.getElementById('ia-state-error');
+
+const draftNoKeyCard = document.getElementById('draft-no-key-card');
+const draftKeyBadge = document.getElementById('draft-key-badge');
+const settingsKeyBadge = document.getElementById('settings-key-badge');
 const iaOutputContainer = document.getElementById('ia-output-container');
 const apiErrorMessage = document.getElementById('api-error-message');
 
@@ -389,11 +588,9 @@ fetch('LSC - Avaliação SFD')
     .then(res => res.json())
     .then(jsonData => {
         if (jsonData.contents && Array.isArray(jsonData.contents)) {
-            // Standard API contents format (copied directly from "Get Code" -> cURL payload)
             originalChatHistory = jsonData.contents;
             console.log(`Sucesso: ${originalChatHistory.length} mensagens carregadas (formato cURL JSON).`);
         } else if (jsonData.chunkedPrompt && jsonData.chunkedPrompt.chunks) {
-            // Chunked prompt format (original chat log export)
             const chunks = jsonData.chunkedPrompt.chunks;
             chunks.forEach(chunk => {
                 const role = chunk.role;
@@ -413,11 +610,13 @@ fetch('LSC - Avaliação SFD')
             });
             console.log(`Sucesso: ${originalChatHistory.length} mensagens carregadas (formato original Google AI Studio).`);
         } else if (Array.isArray(jsonData)) {
-            // Raw list of messages
             originalChatHistory = jsonData;
             console.log(`Sucesso: ${originalChatHistory.length} mensagens carregadas (formato array direto).`);
         } else {
             console.warn('Formato de dados desconhecido no arquivo LSC - Avaliação SFD.');
+        }
+        if (typeof sendChatHistoryToClassicFrame === "function" && originalChatHistory.length > 0) {
+            sendChatHistoryToClassicFrame();
         }
     })
     .catch(err => {
@@ -425,38 +624,136 @@ fetch('LSC - Avaliação SFD')
     });
 
 // API Settings listeners
-btnApiToggle.addEventListener('click', () => {
-    apiPanel.classList.toggle('hidden');
-});
-
-if (btnConfigureShortcut) {
-    btnConfigureShortcut.addEventListener('click', () => {
-        apiPanel.classList.remove('hidden');
-        apiKeyInput.focus();
+if (btnApiToggle) {
+    btnApiToggle.addEventListener('click', () => {
+        apiPanel.classList.toggle('hidden');
     });
 }
 
-btnSaveKey.addEventListener('click', () => {
+const btnGoToApiSettings = document.getElementById('btn-go-to-api-settings');
+if (btnGoToApiSettings) {
+    btnGoToApiSettings.addEventListener('click', () => {
+        const settingsNavItem = document.querySelector('.sidebar .nav-menu .nav-item[data-target="section-settings"]');
+        if (settingsNavItem) {
+            settingsNavItem.click();
+        }
+        if (apiKeyInput) {
+            apiKeyInput.focus();
+        }
+    });
+}
+
+const btnErrorGoToSettings = document.getElementById('btn-error-go-to-settings');
+if (btnErrorGoToSettings) {
+    btnErrorGoToSettings.addEventListener('click', () => {
+        const settingsNavItem = document.querySelector('.sidebar .nav-menu .nav-item[data-target="section-settings"]');
+        if (settingsNavItem) {
+            settingsNavItem.click();
+        }
+        if (modelSelect) {
+            modelSelect.focus();
+        }
+    });
+}
+
+const apiKeyFeedback = document.getElementById('api-key-feedback');
+
+function showApiKeyFeedback(message, isError = false) {
+    if (!apiKeyFeedback) return;
+    if (!message) {
+        apiKeyFeedback.style.display = 'none';
+        apiKeyFeedback.textContent = '';
+        return;
+    }
+    apiKeyFeedback.style.display = 'block';
+    apiKeyFeedback.style.color = isError ? '#ef4444' : '#10B981';
+    apiKeyFeedback.textContent = '';
+    const icon = document.createElement('i');
+    icon.className = isError ? 'fa-solid fa-circle-xmark' : 'fa-solid fa-circle-check';
+    icon.style.marginRight = '0.35rem';
+    apiKeyFeedback.appendChild(icon);
+    apiKeyFeedback.appendChild(document.createTextNode(message));
+}
+
+async function validateGeminiApiKey(key) {
+    try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`, {
+            method: 'GET'
+        });
+        if (res.ok) {
+            return { valid: true };
+        }
+        let detail = `Erro HTTP ${res.status}`;
+        try {
+            const errJson = await res.json();
+            if (errJson?.error?.message) detail = errJson.error.message;
+        } catch (_) {}
+        return { valid: false, message: detail };
+    } catch (err) {
+        return { valid: false, message: 'Não foi possível conectar aos servidores do Google para validar a chave. Verifique sua conexão.' };
+    }
+}
+
+btnSaveKey.addEventListener('click', async () => {
     const key = apiKeyInput.value.trim();
-    const selectedModel = modelSelect.value;
-    const selectedLiteMode = liteModeToggle.checked;
+    const model = modelSelect.value;
+    
     if (key) {
+        const originalBtnHTML = btnSaveKey.innerHTML;
+        btnSaveKey.disabled = true;
+        btnSaveKey.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Verificando...';
+        showApiKeyFeedback('');
+
+        const validation = await validateGeminiApiKey(key);
+
+        btnSaveKey.disabled = false;
+        btnSaveKey.innerHTML = originalBtnHTML;
+
+        if (!validation.valid) {
+            localStorage.removeItem('gemini_api_key');
+            geminiApiKey = '';
+            updateIaState(false);
+            showApiKeyFeedback(`Chave inválida: ${validation.message}`, true);
+            alert(`Chave de API inválida! Não foi possível conectar ao Gemini.\n\nDetalhe: ${validation.message}\n\nVerifique se copiou a chave corretamente no Google AI Studio e tente novamente.`);
+            return;
+        }
+
         localStorage.setItem('gemini_api_key', key);
-        localStorage.setItem('gemini_model', selectedModel);
-        localStorage.setItem('gemini_lite_mode', selectedLiteMode);
+        localStorage.setItem('gemini_model', model);
         geminiApiKey = key;
-        alert('Configurações salvas localmente!');
-        apiPanel.classList.add('hidden');
+        geminiModel = model;
         updateIaState(true);
+        showApiKeyFeedback('Chave de API validada e conectada com sucesso!', false);
+        alert('Chave de API validada e salva com sucesso!');
     } else {
         localStorage.removeItem('gemini_api_key');
-        localStorage.removeItem('gemini_model');
-        localStorage.removeItem('gemini_lite_mode');
         geminiApiKey = '';
-        alert('Configurações removidas.');
+        showApiKeyFeedback('');
+        alert('Chave removida.');
         updateIaState(false);
     }
 });
+
+// Helper functions
+function getWordCount(str) {
+    if (!str.trim()) return 0;
+    return str.trim().split(/\s+/).length;
+}
+
+function setApiStatusBadges(connected) {
+    [draftKeyBadge, settingsKeyBadge].forEach(badge => {
+        if (!badge) return;
+        badge.classList.toggle('connected', connected);
+        badge.classList.toggle('disconnected', !connected);
+        badge.innerHTML = connected
+            ? '<i class="fa-solid fa-circle-check"></i> Chave API Conectada'
+            : '<i class="fa-solid fa-circle-xmark"></i> Chave API Desconectada';
+    });
+    const settingsTutorial = document.getElementById('settings-api-tutorial');
+    if (settingsTutorial) {
+        settingsTutorial.open = !connected;
+    }
+}
 
 function updateIaState(hasKey) {
     iaStateNoKey.classList.remove('active');
@@ -467,20 +764,18 @@ function updateIaState(hasKey) {
     
     if (hasKey) {
         iaStatePrompt.classList.add('active');
-        btnAvaliarIa.removeAttribute('disabled');
+        btnAvaliarIa.disabled = false;
+        if (draftNoKeyCard) draftNoKeyCard.style.display = 'none';
+        setApiStatusBadges(true);
     } else {
         iaStateNoKey.classList.add('active');
-        btnAvaliarIa.setAttribute('disabled', 'true');
+        btnAvaliarIa.disabled = true;
+        if (draftNoKeyCard) draftNoKeyCard.style.display = 'flex';
+        setApiStatusBadges(false);
     }
 }
 
-// Calculate word counts
-function getWordCount(str) {
-    const cleaned = str.trim().replace(/\s+/g, ' ');
-    return cleaned === '' ? 0 : cleaned.split(' ').length;
-}
-
-// Simple listeners to update word badge elements
+// Textarea input event listeners for real-time word counting
 tituloInput.addEventListener('input', () => {
     const count = getWordCount(tituloInput.value);
     tituloWordCount.textContent = `${count} ${count === 1 ? 'palavra' : 'palavras'}`;
@@ -508,10 +803,16 @@ btnAvaliarIa.addEventListener('click', async () => {
         alert('Por favor, preencha o Título, Parágrafo Descritivo, Impactos em Defesa e selecione a Classificação.');
         return;
     }
-    
+
     // Clear previous results
     iaOutputContainer.innerHTML = '';
     lastResponseText = '';
+
+    // Automatically transition tab to Diagnostics so user sees the spinner and output in real time
+    const diagnosticsNavItem = document.getElementById("nav-item-diagnostics");
+    if (diagnosticsNavItem) {
+        diagnosticsNavItem.click();
+    }
     
     // UI state loading
     iaStatePrompt.classList.remove('active');
@@ -537,7 +838,7 @@ Avalie este rascunho de Semente de Futuro seguindo o tom, rigor e os critérios 
     let requestContents = [];
     if (originalChatHistory && originalChatHistory.length > 0) {
         if (liteModeToggle.checked) {
-            // Send history dynamically limited to ~100,000 tokens (approx. 400,000 characters) to fit within free tier limits
+            // Send history dynamically limited to ~100,000 tokens (approx. 400,000 characters)
             let totalChars = 0;
             const maxChars = 400000; // ~100,000 tokens safety threshold
             
@@ -548,7 +849,6 @@ Avalie este rascunho de Semente de Futuro seguindo o tom, rigor e os critérios 
                 if (totalChars > maxChars) {
                     break;
                 }
-                // Insert at the beginning to maintain chronological order
                 requestContents.unshift(msg);
             }
             console.log(`Modo Lite ativado: enviando histórico limitado de ${requestContents.length} mensagens.`);
@@ -684,38 +984,274 @@ if (btnClearResults) {
 // Theme Toggle Logic
 const btnToggleTheme = document.getElementById("btn-toggle-theme");
 if (btnToggleTheme) {
-    const savedTheme = localStorage.getItem("theme") || "light";
-    if (savedTheme === "dark") {
-        document.body.classList.add("dark-theme");
-        updateThemeToggleUI("dark");
-    } else {
+    const savedTheme = localStorage.getItem("theme") || "dark"; // Default is dark for PRO sidebar style
+    if (savedTheme === "light") {
+        document.body.classList.add("light-theme");
         updateThemeToggleUI("light");
+    } else {
+        updateThemeToggleUI("dark");
     }
     
     btnToggleTheme.addEventListener("click", () => {
-        const isCurrentlyDark = document.body.classList.contains("dark-theme");
-        if (isCurrentlyDark) {
-            document.body.classList.remove("dark-theme");
-            localStorage.setItem("theme", "light");
-            updateThemeToggleUI("light");
-        } else {
-            document.body.classList.add("dark-theme");
+        const isCurrentlyLight = document.body.classList.contains("light-theme");
+        if (isCurrentlyLight) {
+            document.body.classList.remove("light-theme");
             localStorage.setItem("theme", "dark");
             updateThemeToggleUI("dark");
+        } else {
+            document.body.classList.add("light-theme");
+            localStorage.setItem("theme", "light");
+            updateThemeToggleUI("light");
         }
     });
 }
 
 function updateThemeToggleUI(theme) {
-    const btn = document.getElementById("btn-toggle-theme");
-    if (!btn) return;
-    const icon = btn.querySelector("i");
-    const textSpan = btn.querySelector("#theme-btn-text");
+    const icon = btnToggleTheme.querySelector("i");
+    const textSpan = document.getElementById("theme-btn-text");
+    
     if (theme === "light") {
-        icon.className = "fa-regular fa-moon";
-        textSpan.textContent = "Tema Escuro";
+        if (icon) icon.className = "fa-solid fa-moon";
+        if (textSpan) textSpan.textContent = "Modo Escuro";
+        btnToggleTheme.setAttribute("title", "Alternar para Modo Escuro");
     } else {
-        icon.className = "fa-regular fa-sun";
-        textSpan.textContent = "Tema Claro";
+        if (icon) icon.className = "fa-solid fa-sun";
+        if (textSpan) textSpan.textContent = "Modo Claro";
+        btnToggleTheme.setAttribute("title", "Alternar para Modo Claro");
     }
+}
+
+// ============================================================
+// Integrated Classic Version (1.2.1) Bridge - Zero Re-Login
+// ============================================================
+const btnOpenClassic = document.getElementById("btn-open-classic");
+const classicVersionOverlay = document.getElementById("classic-version-overlay");
+const classicVersionFrame = document.getElementById("classic-version-frame");
+let classicFrameReady = false;
+
+function isAuthorizedSfdSession() {
+    if (!currentUser || !currentUserProfile) return false;
+    const isApproved = currentUserProfile.is_aproved_sfd === true;
+    const isExpired = currentUserProfile.expires_at_sfd
+        ? new Date(currentUserProfile.expires_at_sfd) < new Date()
+        : false;
+    return isApproved && !isExpired;
+}
+
+function getClassicTargetOrigin() {
+    return window.location.protocol === "file:" ? "*" : window.location.origin;
+}
+
+function getSharedSettingsPayload() {
+    return {
+        apiKey: geminiApiKey,
+        model: modelSelect ? modelSelect.value : geminiModel,
+        liteMode: liteModeToggle ? liteModeToggle.checked : geminiLiteMode,
+        theme: document.body.classList.contains("light-theme") ? "light" : "dark",
+        chatHistory: originalChatHistory
+    };
+}
+
+function applySyncedSettingsToV2(payload) {
+    if (!payload) return;
+
+    if (typeof payload.apiKey === "string") {
+        geminiApiKey = payload.apiKey;
+        if (apiKeyInput) apiKeyInput.value = geminiApiKey;
+        if (geminiApiKey) {
+            localStorage.setItem("gemini_api_key", geminiApiKey);
+            updateIaState(true);
+        } else {
+            localStorage.removeItem("gemini_api_key");
+            updateIaState(false);
+        }
+    }
+
+    if (typeof payload.model === "string" && payload.model) {
+        geminiModel = payload.model;
+        if (modelSelect) modelSelect.value = geminiModel;
+        localStorage.setItem("gemini_model", geminiModel);
+    }
+
+    if (typeof payload.liteMode === "boolean") {
+        geminiLiteMode = payload.liteMode;
+        if (liteModeToggle) liteModeToggle.checked = geminiLiteMode;
+        localStorage.setItem("gemini_lite_mode", geminiLiteMode);
+    }
+
+    if (payload.theme === "light" || payload.theme === "dark") {
+        if (payload.theme === "light") {
+            document.body.classList.add("light-theme");
+        } else {
+            document.body.classList.remove("light-theme");
+        }
+        localStorage.setItem("theme", payload.theme);
+        if (btnToggleTheme) updateThemeToggleUI(payload.theme);
+    }
+}
+
+function sendAuthToClassicFrame() {
+    if (!isAuthorizedSfdSession()) return;
+    if (!classicVersionFrame || !classicVersionFrame.contentWindow) return;
+    classicVersionFrame.contentWindow.postMessage({
+        type: "COSFD_AUTH_GRANTED",
+        payload: getSharedSettingsPayload()
+    }, getClassicTargetOrigin());
+}
+
+function sendChatHistoryToClassicFrame() {
+    if (!classicFrameReady || !isAuthorizedSfdSession()) return;
+    if (!classicVersionFrame || !classicVersionFrame.contentWindow) return;
+    classicVersionFrame.contentWindow.postMessage({
+        type: "COSFD_CHAT_HISTORY",
+        chatHistory: originalChatHistory
+    }, getClassicTargetOrigin());
+}
+
+function openClassicVersion(updateHash = true) {
+    if (!isAuthorizedSfdSession() || !classicVersionOverlay || !classicVersionFrame) return;
+
+    classicVersionOverlay.style.display = "block";
+    if (!classicVersionFrame.getAttribute("src")) {
+        classicFrameReady = false;
+        classicVersionFrame.setAttribute("src", "versao-antiga/index.html");
+    } else if (classicFrameReady) {
+        sendAuthToClassicFrame();
+    }
+
+    if (updateHash && window.location.hash !== "#versao-antiga") {
+        window.location.hash = "#versao-antiga";
+    }
+}
+
+function closeClassicVersion(updateHash = true, unloadFrame = false) {
+    if (classicVersionOverlay) {
+        classicVersionOverlay.style.display = "none";
+    }
+    if (unloadFrame && classicVersionFrame) {
+        classicVersionFrame.removeAttribute("src");
+        classicFrameReady = false;
+    }
+    if (updateHash && window.location.hash === "#versao-antiga") {
+        try {
+            history.replaceState(null, "", window.location.pathname + window.location.search);
+        } catch (e) {
+            window.location.hash = "";
+        }
+    }
+}
+
+if (btnOpenClassic) {
+    btnOpenClassic.addEventListener("click", (e) => {
+        if (isAuthorizedSfdSession()) {
+            e.preventDefault();
+            openClassicVersion(true);
+        }
+    });
+}
+
+window.addEventListener("message", async (event) => {
+    const isFileProtocol = window.location.protocol === "file:";
+    if (!isFileProtocol && event.origin !== window.location.origin) return;
+    if (!classicVersionFrame || event.source !== classicVersionFrame.contentWindow) return;
+
+    const msg = event.data;
+    if (!msg || typeof msg.type !== "string") return;
+
+    if (msg.type === "COSFD_CLASSIC_READY") {
+        classicFrameReady = true;
+        sendAuthToClassicFrame();
+    } else if (msg.type === "COSFD_SYNC_SETTINGS") {
+        applySyncedSettingsToV2(msg.payload);
+    } else if (msg.type === "COSFD_SWITCH_TO_V2") {
+        applySyncedSettingsToV2(msg.payload);
+        closeClassicVersion(true, false);
+    } else if (msg.type === "COSFD_LOGOUT") {
+        if (supabaseClient) {
+            await supabaseClient.auth.signOut();
+        }
+        currentUser = null;
+        currentUserProfile = null;
+        closeClassicVersion(true, true);
+        showAuthForm("login");
+    }
+});
+
+window.addEventListener("hashchange", () => {
+    if (window.location.hash === "#versao-antiga") {
+        if (isAuthorizedSfdSession()) {
+            openClassicVersion(false);
+        }
+    } else if (classicVersionOverlay && classicVersionOverlay.style.display !== "none") {
+        closeClassicVersion(false, false);
+    }
+});
+
+// ============================================================
+// Floating Visual Theme Switcher (Natal Default / Padrão)
+// Applies ONLY to the Modern Version (2.0.1a)
+// ============================================================
+const visualThemeStylesheet = document.getElementById("visual-theme-stylesheet");
+const floatingThemeSwitcher = document.getElementById("floating-theme-switcher");
+const btnFloatingTheme = document.getElementById("btn-floating-theme");
+const floatingThemeLabel = document.getElementById("floating-theme-label");
+const floatingThemeIcon = document.getElementById("floating-theme-icon");
+const floatingThemeOptions = document.querySelectorAll(".floating-theme-option");
+
+function applyVisualTheme(themeName) {
+    const normalized = themeName === "padrao" ? "padrao" : "natal";
+    if (visualThemeStylesheet) {
+        visualThemeStylesheet.disabled = (normalized !== "natal");
+    }
+    localStorage.setItem("cosfd_visual_theme", normalized);
+
+    floatingThemeOptions.forEach(opt => {
+        opt.classList.toggle("active", opt.getAttribute("data-visual-theme") === normalized);
+    });
+
+    if (floatingThemeLabel && floatingThemeIcon) {
+        if (normalized === "natal") {
+            floatingThemeLabel.textContent = "Tema de Natal";
+            floatingThemeIcon.className = "fa-solid fa-holly-berry";
+            floatingThemeIcon.style.color = "";
+        } else {
+            floatingThemeLabel.textContent = "Tema Padrão";
+            floatingThemeIcon.className = "fa-solid fa-palette";
+            floatingThemeIcon.style.color = "";
+        }
+    }
+}
+
+if (floatingThemeSwitcher && btnFloatingTheme) {
+    const savedVisualTheme = localStorage.getItem("cosfd_visual_theme") || "natal";
+    applyVisualTheme(savedVisualTheme);
+
+    btnFloatingTheme.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const isOpen = floatingThemeSwitcher.classList.toggle("open");
+        btnFloatingTheme.setAttribute("aria-expanded", String(isOpen));
+    });
+
+    floatingThemeOptions.forEach(opt => {
+        opt.addEventListener("click", () => {
+            const chosen = opt.getAttribute("data-visual-theme");
+            applyVisualTheme(chosen);
+            floatingThemeSwitcher.classList.remove("open");
+            btnFloatingTheme.setAttribute("aria-expanded", "false");
+        });
+    });
+
+    document.addEventListener("click", (e) => {
+        if (!floatingThemeSwitcher.contains(e.target)) {
+            floatingThemeSwitcher.classList.remove("open");
+            btnFloatingTheme.setAttribute("aria-expanded", "false");
+        }
+    });
+
+    document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && floatingThemeSwitcher.classList.contains("open")) {
+            floatingThemeSwitcher.classList.remove("open");
+            btnFloatingTheme.setAttribute("aria-expanded", "false");
+        }
+    });
 }

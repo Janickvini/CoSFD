@@ -4,20 +4,20 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Copiloto SFD - Avaliador de Sementes de Futuro (Versão Beta)</title>
-    <!-- Google Fonts: Outfit (headings) and Inter (body) -->
+    <title>Copiloto SFD 2.0.1a - Avaliador de Sementes de Futuro</title>
+    <!-- Google Fonts: Plus Jakarta Sans (headings) and Inter (body) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap"
-        rel="stylesheet">
-    <!-- FontAwesome for Premium Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <!-- Marked.js for safe client-side Markdown rendering -->
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 
-    <!-- Developer / Engineering Beta Stylesheet -->
+    <!-- Version 2.0.1a Base Stylesheet -->
     <link rel="stylesheet" href="styles.css">
+    <!-- Dynamic Visual Theme Override (Tema de Natal padrão na v2.0.1a) -->
+    <link rel="stylesheet" href="style_natal.css" id="visual-theme-stylesheet">
 
     <!-- Supabase Client Library -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -25,365 +25,550 @@
 
 <body>
     <!-- Auth Overlay (Login/Cadastro/Aguardando Aprovação) -->
-    <div id="auth-overlay" style="display: flex; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: #0f172a; z-index: 9999; justify-content: center; align-items: center; padding: 1.5rem;">
-        <div class="glass-card" style="width: 100%; max-width: 420px; padding: 2.5rem; display: flex; flex-direction: column; gap: 1.5rem; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4); background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.1);">
+    <div id="auth-overlay" style="display: flex; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: #111520; z-index: 9999; justify-content: center; align-items: center; padding: 1.5rem;">
+        <div class="glass-card" style="width: 100%; max-width: 420px; padding: 2.5rem; display: flex; flex-direction: column; gap: 1.5rem; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45); background: rgba(26, 32, 48, 0.9); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-radius: 12px; border: 1px solid rgba(148, 163, 184, 0.18);">
             <div style="text-align: center;">
-                <h2 style="font-family: var(--font-display); font-size: 1.75rem; margin-bottom: 0.25rem; background: linear-gradient(135deg, var(--accent), #818cf8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: 800; display: inline-block;">Copiloto <span style="color: var(--accent); -webkit-text-fill-color: var(--accent);">SFD</span></h2>
+                <h2 style="font-family: var(--font-heading); font-size: 1.75rem; margin-bottom: 0.25rem; background: linear-gradient(135deg, #ffffff, #a5b4fc); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: 800; display: inline-flex; align-items: center; gap: 0.5rem;"><i class="fa-solid fa-compass-drafting" style="background: linear-gradient(135deg, #5C67DE, #818cf8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-size: 1.65rem;"></i> Copiloto SFD</h2>
                 <p style="color: #94a3b8; font-size: 0.85rem; margin: 0; line-height: 1.3;">Avaliador Metodológico de Sementes de Futuro</p>
             </div>
 
             <!-- Checking Session Screen -->
             <div id="auth-checking" style="display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 1rem; padding: 1rem 0;">
-                <div class="spinner"></div>
-                <h3 style="font-family: var(--font-display); font-size: 1.25rem; color: #f8fafc; margin: 0;">Verificando Acesso...</h3>
+                <div class="spinner" style="width: 40px; height: 40px; border: 3px solid rgba(92,103,222,0.18); border-top-color: #5C67DE; border-radius: 50%; animation: spin 1s linear infinite; margin-bottom: 0.5rem;"></div>
+                <h3 style="font-family: var(--font-heading); font-size: 1.25rem; color: #F1F5F9; margin: 0;">Verificando Acesso...</h3>
                 <p style="color: #94a3b8; font-size: 0.9rem; line-height: 1.5; margin: 0;">Aguarde enquanto verificamos suas credenciais.</p>
             </div>
 
             <!-- Login Form -->
             <form id="form-login" style="display: none; flex-direction: column; gap: 1.25rem;">
-                <h3 style="font-family: var(--font-display); font-size: 1.2rem; text-align: center; color: #f8fafc;">Acessar Plataforma</h3>
+                <h3 style="font-family: var(--font-heading); font-size: 1.2rem; text-align: center; color: #F1F5F9;">Acessar Plataforma</h3>
                 <div class="form-group" style="display: flex; flex-direction: column; gap: 0.4rem;">
                     <label class="form-label" for="login-email" style="font-size: 0.85rem; font-weight: 500; color: #94a3b8 !important;">E-mail</label>
-                    <input type="email" id="login-email" class="form-input" placeholder="seu@email.com" required style="width: 100%; border-radius: 6px; padding: 0.65rem; background: rgba(255, 255, 255, 0.05) !important; border: 1px solid rgba(255, 255, 255, 0.15) !important; color: #ffffff !important;">
+                    <input type="email" id="login-email" class="form-input" placeholder="seu@email.com" required style="width: 100%; border-radius: 8px; padding: 0.7rem; background: rgba(13, 18, 30, 0.6) !important; border: 1px solid rgba(148, 163, 184, 0.2) !important; color: #F1F5F9 !important;">
                 </div>
                 <div class="form-group" style="display: flex; flex-direction: column; gap: 0.4rem;">
                     <div style="display: flex; justify-content: space-between; align-items: center;">
                         <label class="form-label" for="login-password" style="font-size: 0.85rem; font-weight: 500; color: #94a3b8 !important; margin: 0;">Senha</label>
                         <a href="#" id="link-go-to-forgot" style="color: #818cf8; font-size: 0.8rem; text-decoration: none;">Esqueceu a senha?</a>
                     </div>
-                    <input type="password" id="login-password" class="form-input" placeholder="••••••••" required style="width: 100%; border-radius: 6px; padding: 0.65rem; background: rgba(255, 255, 255, 0.05) !important; border: 1px solid rgba(255, 255, 255, 0.15) !important; color: #ffffff !important;">
+                    <input type="password" id="login-password" class="form-input" placeholder="••••••••" required style="width: 100%; border-radius: 8px; padding: 0.7rem; background: rgba(13, 18, 30, 0.6) !important; border: 1px solid rgba(148, 163, 184, 0.2) !important; color: #F1F5F9 !important;">
                 </div>
-                <button type="submit" class="btn btn-primary w-100" style="padding: 0.75rem; font-weight: 600; border-radius: 6px; background: var(--accent); color: white; border: none; cursor: pointer; transition: 0.2s;">Entrar</button>
+                <button type="submit" class="btn btn-primary w-100" style="padding: 0.75rem; font-weight: 700; border-radius: 8px; background: var(--gradient-primary); color: #ffffff; border: none; cursor: pointer; transition: 0.2s;">Entrar</button>
                 <p style="text-align: center; font-size: 0.85rem; color: #94a3b8; margin: 0;">Não tem conta? <a href="#" id="link-go-to-register" style="color: #818cf8; font-weight: 600; text-decoration: none;">Cadastre-se</a></p>
             </form>
 
             <!-- Forgot Password Form -->
             <form id="form-forgot" style="display: none; flex-direction: column; gap: 1.25rem;">
-                <h3 style="font-family: var(--font-display); font-size: 1.2rem; text-align: center; color: #f8fafc;">Recuperar Senha</h3>
+                <h3 style="font-family: var(--font-heading); font-size: 1.2rem; text-align: center; color: #F1F5F9;">Recuperar Senha</h3>
                 <p style="color: #94a3b8; font-size: 0.85rem; text-align: center; margin: 0; line-height: 1.4;">
                     Digite seu e-mail cadastrado. Enviaremos as instruções de redefinição de senha para você.
                 </p>
                 <div class="form-group" style="display: flex; flex-direction: column; gap: 0.4rem;">
                     <label class="form-label" for="forgot-email" style="font-size: 0.85rem; font-weight: 500; color: #94a3b8 !important;">E-mail</label>
-                    <input type="email" id="forgot-email" class="form-input" placeholder="seu@email.com" required style="width: 100%; border-radius: 6px; padding: 0.65rem; background: rgba(255, 255, 255, 0.05) !important; border: 1px solid rgba(255, 255, 255, 0.15) !important; color: #ffffff !important;">
+                    <input type="email" id="forgot-email" class="form-input" placeholder="seu@email.com" required style="width: 100%; border-radius: 8px; padding: 0.7rem; background: rgba(13, 18, 30, 0.6) !important; border: 1px solid rgba(148, 163, 184, 0.2) !important; color: #F1F5F9 !important;">
                 </div>
-                <button type="submit" class="btn btn-primary w-100" style="padding: 0.75rem; font-weight: 600; border-radius: 6px; background: var(--accent); color: white; border: none; cursor: pointer; transition: 0.2s;">Enviar Link de Recuperação</button>
+                <button type="submit" class="btn btn-primary w-100" style="padding: 0.75rem; font-weight: 700; border-radius: 8px; background: var(--gradient-primary); color: #ffffff; border: none; cursor: pointer; transition: 0.2s;">Enviar Link de Recuperação</button>
                 <p style="text-align: center; font-size: 0.85rem; color: #94a3b8; margin: 0;">Lembrou a senha? <a href="#" id="link-forgot-to-login" style="color: #818cf8; font-weight: 600; text-decoration: none;">Voltar para Login</a></p>
             </form>
 
             <!-- Update Password Form (Triggered from Recovery Email link) -->
             <form id="form-update-password" style="display: none; flex-direction: column; gap: 1.25rem;">
-                <h3 style="font-family: var(--font-display); font-size: 1.2rem; text-align: center; color: #f8fafc;">Digite sua Nova Senha</h3>
+                <h3 style="font-family: var(--font-heading); font-size: 1.2rem; text-align: center; color: #F1F5F9;">Digite sua Nova Senha</h3>
                 <p style="color: #94a3b8; font-size: 0.85rem; text-align: center; margin: 0; line-height: 1.4;">
                     Você abriu o link de recuperação de acesso. Digite abaixo a sua nova senha.
                 </p>
                 <div class="form-group" style="display: flex; flex-direction: column; gap: 0.4rem;">
                     <label class="form-label" for="update-password-input" style="font-size: 0.85rem; font-weight: 500; color: #94a3b8 !important;">Nova Senha</label>
-                    <input type="password" id="update-password-input" class="form-input" placeholder="Mínimo 6 caracteres" minlength="6" required style="width: 100%; border-radius: 6px; padding: 0.65rem; background: rgba(255, 255, 255, 0.05) !important; border: 1px solid rgba(255, 255, 255, 0.15) !important; color: #ffffff !important;">
+                    <input type="password" id="update-password-input" class="form-input" placeholder="Mínimo 6 caracteres" minlength="6" required style="width: 100%; border-radius: 8px; padding: 0.7rem; background: rgba(13, 18, 30, 0.6) !important; border: 1px solid rgba(148, 163, 184, 0.2) !important; color: #F1F5F9 !important;">
                 </div>
-                <button type="submit" class="btn btn-primary w-100" style="padding: 0.75rem; font-weight: 600; border-radius: 6px; background: var(--accent); color: white; border: none; cursor: pointer; transition: 0.2s;">Salvar Nova Senha</button>
+                <button type="submit" class="btn btn-primary w-100" style="padding: 0.75rem; font-weight: 700; border-radius: 8px; background: var(--gradient-primary); color: #ffffff; border: none; cursor: pointer; transition: 0.2s;">Salvar Nova Senha</button>
             </form>
 
             <!-- Register Form -->
             <form id="form-register" style="display: none; flex-direction: column; gap: 1.25rem;">
-                <h3 style="font-family: var(--font-display); font-size: 1.2rem; text-align: center; color: #f8fafc;">Criar Conta</h3>
+                <h3 style="font-family: var(--font-heading); font-size: 1.2rem; text-align: center; color: #F1F5F9;">Criar Conta</h3>
                 <div class="form-group" style="display: flex; flex-direction: column; gap: 0.4rem;">
                     <label class="form-label" for="register-email" style="font-size: 0.85rem; font-weight: 500; color: #94a3b8 !important;">E-mail</label>
-                    <input type="email" id="register-email" class="form-input" placeholder="seu@email.com" required style="width: 100%; border-radius: 6px; padding: 0.65rem; background: rgba(255, 255, 255, 0.05) !important; border: 1px solid rgba(255, 255, 255, 0.15) !important; color: #ffffff !important;">
+                    <input type="email" id="register-email" class="form-input" placeholder="seu@email.com" required style="width: 100%; border-radius: 8px; padding: 0.7rem; background: rgba(13, 18, 30, 0.6) !important; border: 1px solid rgba(148, 163, 184, 0.2) !important; color: #F1F5F9 !important;">
                 </div>
                 <div class="form-group" style="display: flex; flex-direction: column; gap: 0.4rem;">
                     <label class="form-label" for="register-password" style="font-size: 0.85rem; font-weight: 500; color: #94a3b8 !important;">Senha</label>
-                    <input type="password" id="register-password" class="form-input" placeholder="Mínimo 6 caracteres" minlength="6" required style="width: 100%; border-radius: 6px; padding: 0.65rem; background: rgba(255, 255, 255, 0.05) !important; border: 1px solid rgba(255, 255, 255, 0.15) !important; color: #ffffff !important;">
+                    <input type="password" id="register-password" class="form-input" placeholder="Mínimo 6 caracteres" minlength="6" required style="width: 100%; border-radius: 8px; padding: 0.7rem; background: rgba(13, 18, 30, 0.6) !important; border: 1px solid rgba(148, 163, 184, 0.2) !important; color: #F1F5F9 !important;">
                 </div>
-                <button type="submit" class="btn btn-primary w-100" style="padding: 0.75rem; font-weight: 600; border-radius: 6px; background: var(--accent); color: white; border: none; cursor: pointer; transition: 0.2s;">Solicitar Cadastro</button>
+                <button type="submit" class="btn btn-primary w-100" style="padding: 0.75rem; font-weight: 700; border-radius: 8px; background: var(--gradient-primary); color: #ffffff; border: none; cursor: pointer; transition: 0.2s;">Solicitar Cadastro</button>
                 <p style="text-align: center; font-size: 0.85rem; color: #94a3b8; margin: 0;">Já tem conta? <a href="#" id="link-go-to-login" style="color: #818cf8; font-weight: 600; text-decoration: none;">Faça Login</a></p>
             </form>
 
             <!-- Pending Approval Screen -->
             <div id="auth-pending" style="display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 1.25rem; padding: 1rem 0;">
                 <i class="fa-solid fa-clock-rotate-left" style="font-size: 3rem; color: #818cf8; animation: pulse 2s infinite;"></i>
-                <h3 style="font-family: var(--font-display); font-size: 1.25rem; color: #f8fafc;">Acesso Pendente</h3>
+                <h3 style="font-family: var(--font-heading); font-size: 1.25rem; color: #F1F5F9;">Acesso Pendente</h3>
                 <p style="color: #94a3b8; font-size: 0.9rem; line-height: 1.5; margin: 0;">O seu cadastro foi realizado com sucesso, mas ainda precisa ser <b>aprovado pelo administrador</b> antes de você acessar a plataforma.</p>
-                <div style="background: rgba(255, 255, 255, 0.05); padding: 0.75rem 1rem; border-radius: 6px; font-size: 0.8rem; font-family: monospace; color: #f8fafc; border: 1px solid rgba(255, 255, 255, 0.1); word-break: break-all;" id="pending-user-email"></div>
-                <button class="btn btn-secondary w-100 mt-2" id="btn-auth-logout" style="padding: 0.6rem; border-radius: 6px; cursor: pointer; border: 1px solid rgba(255,255,255,0.15); background: rgba(255,255,255,0.05); color: #ffffff;">Voltar para Login</button>
+                <div style="background: rgba(13, 18, 30, 0.6); padding: 0.75rem 1rem; border-radius: 8px; font-size: 0.8rem; font-family: monospace; color: #F1F5F9; border: 1px solid rgba(148, 163, 184, 0.18); word-break: break-all;" id="pending-user-email"></div>
+                <button class="btn btn-secondary w-100 mt-2" id="btn-auth-logout" style="padding: 0.65rem; border-radius: 8px; cursor: pointer; border: 1px solid rgba(148,163,184,0.2); background: #20283C; color: #F1F5F9;">Voltar para Login</button>
             </div>
         </div>
     </div>
+
+    <!-- Main Workspace Container -->
     <div class="app-container">
-        <!-- Permanent Disclaimer / Banner de Isenção -->
-        <header class="app-header">
-            <!-- Left side: Brand Identity -->
-            <div class="header-brand">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="brand-header" style="display: flex; flex-direction: column; gap: 1rem; width: 100%;">
                 <div class="logo-container">
                     <i class="fa-solid fa-compass-drafting logo-icon"></i>
-                    <h1>Copiloto <span class="accent-text">SFD</span></h1>
-                </div>
-                <p class="subtitle">Avaliador Metodológico de Sementes de Futuro para redatores do LSC/EGN</p>
-            </div>
-
-            <!-- Right side: Controls & Banner -->
-            <div class="header-actions">
-                <div class="disclaimer-banner">
-                    <div class="disclaimer-icon">
-                        <i class="fa-solid fa-triangle-exclamation"></i>
-                    </div>
-                    <div class="disclaimer-content">
-                        <strong style="color: var(--danger); text-transform: uppercase;">Aviso de
-                            Responsabilidade:</strong> O Copiloto SFD é uma ferramenta de apoio analítico. Todas as
-                        sugestões, críticas e justificativas apresentadas devem ser reavaliadas e validadas criticamente
-                        pelo próprio redator antes de qualquer incorporação ao texto final.
-                    </div>
-                </div>
-            </div>
-        </header>
-
-        <main class="dashboard-grid">
-            <!-- Left Column: Draft Input Panel -->
-            <section class="panel glass-panel input-panel">
-                <div class="panel-header"
-                    style="display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem;">
                     <div>
-                        <h2><i class="fa-solid fa-pen-to-square"></i> Rascunho da Semente</h2>
-                        <p class="panel-subtitle">Insira os campos da sua semente de futuro para avaliação.</p>
+                        <div class="logo-text">Copiloto SFD</div>
+                        <div class="logo-sub">LSC / EGN</div>
                     </div>
-                    <div style="display: flex; gap: 0.5rem; align-items: center;">
-                        <button class="btn btn-secondary" id="btn-toggle-theme" title="Alternar Tema"
-                            style="padding: 0.4rem 0.75rem; border-radius: 8px; font-size: 0.8rem; font-weight: 600; display: flex; align-items: center; gap: 0.4rem; cursor: pointer; height: fit-content; flex-shrink: 0;">
-                            <i class="fa-regular fa-moon" style="font-size: 0.95rem;"></i>
-                            <span id="theme-btn-text">Tema Escuro</span>
+                </div>
+                <div class="natal-badge" aria-label="Tema de Natal">
+                    <svg class="natal-badge-star" width="13" height="13" viewBox="0 0 32 36" fill="none" aria-hidden="true">
+                        <path d="M16 1L18.4 12.6L29 15L18.4 17.4L16 35L13.6 17.4L3 15L13.6 12.6L16 1Z" fill="currentColor"/>
+                        <path d="M16 8L17.4 13.6L23 15L17.4 16.4L16 22L14.6 16.4L9 15L14.6 13.6L16 8Z" fill="currentColor" opacity="0.55" transform="rotate(45 16 15)"/>
+                    </svg>
+                    <span>Boas Festas</span>
+                    <svg class="natal-badge-holly" width="15" height="11" viewBox="0 0 24 18" fill="none" aria-hidden="true">
+                        <path d="M12 10C9.5 6.5 5 5.5 2 8C4.5 10.5 7 12.5 11.5 11.5" fill="#2f855a" opacity="0.9"/>
+                        <path d="M12 10C14.5 6.5 19 5.5 22 8C19.5 10.5 17 12.5 12.5 11.5" fill="#2f855a" opacity="0.9"/>
+                        <circle cx="12" cy="11.5" r="2.1" fill="#d93044"/>
+                        <circle cx="10" cy="13.6" r="1.7" fill="#b81d30"/>
+                        <circle cx="14" cy="13.6" r="1.7" fill="#b81d30"/>
+                    </svg>
+                </div>
+                <a href="versao-antiga/index.html" id="btn-open-classic" class="btn-version-switch" title="Alternar para a interface clássica (Versão 1.2.1)">
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                    <span>Não se adaptou?<br>Use a versão antiga</span>
+                </a>
+            </div>
+
+            <ul class="nav-menu" style="display: flex; flex-direction: column; gap: 0.5rem; flex-grow: 1;">
+                <li class="nav-item active" data-target="section-draft">
+                    <i class="fa-solid fa-pen-to-square"></i>
+                    <span>Rascunho</span>
+                </li>
+                <li class="nav-item" data-target="section-diagnostics" id="nav-item-diagnostics">
+                    <i class="fa-solid fa-square-poll-vertical"></i>
+                    <span>Diagnóstico</span>
+                </li>
+                <li class="nav-item" data-target="section-settings">
+                    <i class="fa-solid fa-key"></i>
+                    <span>Configuração API</span>
+                </li>
+                <li class="nav-item" id="nav-item-admin" data-target="section-admin" style="display: none; border-top: 1px solid rgba(255,255,255,0.06); padding-top: 0.75rem; margin-top: 0.25rem;">
+                    <i class="fa-solid fa-user-shield"></i>
+                    <span>Administrador</span>
+                </li>
+                <!-- Permanent Disclaimer / Banner de Isenção -->
+                <li style="margin-top: auto; padding-top: 1rem; list-style: none;">
+                    <div class="disclaimer-banner" style="padding: 0.8rem; border-radius: 8px; font-size: 0.75rem; display: flex; flex-direction: column; gap: 0.35rem;">
+                        <div class="disclaimer-icon" style="font-size: 1rem; color: var(--warning); display: flex; align-items: center; gap: 0.4rem;">
+                            <i class="fa-solid fa-triangle-exclamation"></i> <strong style="color: var(--warning); text-transform: uppercase; font-size: 0.7rem; letter-spacing: 0.8px; margin: 0;">Aviso de Responsabilidade</strong>
+                        </div>
+                        <div class="disclaimer-content" style="font-size: 0.72rem; color: var(--text-secondary); line-height: 1.45;">
+                            O Copiloto SFD é uma ferramenta de apoio analítico. Todas as sugestões devem ser reavaliadas criticamente pelo redator antes da incorporação.
+                        </div>
+                    </div>
+                </li>
+
+                <li class="nav-item" id="btn-logout" style="border-top: 1px solid var(--border-soft); padding-top: 0.75rem; margin-top: 0.5rem; color: var(--danger) !important;">
+                    <i class="fa-solid fa-right-from-bracket" style="color: var(--danger);"></i>
+                    <span>Sair da Conta</span>
+                </li>
+            </ul>
+
+            <div class="sidebar-footer">
+                <!-- Visual Theme Floating Dropdown (Modern Version Only) -->
+                <div id="floating-theme-switcher" class="floating-theme-switcher">
+                    <div id="floating-theme-menu" class="floating-theme-menu" role="menu" aria-label="Selecionar aparência">
+                        <div class="floating-theme-menu-title">Aparência</div>
+                        <button type="button" class="floating-theme-option active" data-visual-theme="natal" role="menuitem">
+                            <span class="opt-left">
+                                <i class="fa-solid fa-holly-berry"></i>
+                                <span>Tema de Natal</span>
+                            </span>
+                            <i class="fa-solid fa-check opt-check"></i>
                         </button>
-                        <button class="btn btn-secondary" id="btn-logout" title="Sair da Conta"
-                            style="padding: 0.4rem 0.75rem; border-radius: 8px; font-size: 0.8rem; font-weight: 600; display: flex; align-items: center; gap: 0.4rem; cursor: pointer; height: fit-content; flex-shrink: 0; color: var(--danger) !important; border-color: rgba(153, 61, 61, 0.25) !important;">
-                            <i class="fa-solid fa-right-from-bracket"></i>
-                            <span>Sair</span>
+                        <button type="button" class="floating-theme-option" data-visual-theme="padrao" role="menuitem">
+                            <span class="opt-left">
+                                <i class="fa-solid fa-palette"></i>
+                                <span>Tema Padrão</span>
+                            </span>
+                            <i class="fa-solid fa-check opt-check"></i>
                         </button>
+                    </div>
+                    <button type="button" id="btn-floating-theme" class="floating-theme-trigger" aria-haspopup="true" aria-expanded="false" title="Alternar aparência visual">
+                        <span class="trigger-left">
+                            <i id="floating-theme-icon" class="fa-solid fa-holly-berry"></i>
+                            <span id="floating-theme-label">Tema de Natal</span>
+                        </span>
+                        <i class="fa-solid fa-chevron-up floating-theme-caret"></i>
+                    </button>
+                </div>
+
+                <button class="btn btn-secondary btn-small" id="btn-toggle-theme" title="Alternar Tema" style="display: flex; align-items: center; justify-content: center; gap: 0.45rem; cursor: pointer; width: 100%; margin-bottom: 0.9rem;">
+                    <i class="fa-solid fa-moon"></i> <span id="theme-btn-text">Modo Escuro</span>
+                </button>
+                <p style="font-size: 0.75rem; line-height: 1.45;">Idealizado por <strong>Vinicius Janick</strong><br>Desenvolvido com <strong>Google Antigravity</strong></p>
+                <p style="font-size: 0.75rem; margin-top: 0.25rem; font-weight: 600; color: var(--text-primary);">Versão 2.0.1a</p>
+                <p style="font-size: 0.65rem; margin-top: 0.45rem; opacity: 0.65;">Copyright © 2026</p>
+            </div>
+        </aside>
+
+        <main class="main-content">
+
+            <!-- SECTION 1: DRAFT FORM -->
+            <section id="section-draft" class="content-section active">
+                <div class="section-header" style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+                    <div>
+                        <h1 class="section-title">Rascunho da Semente</h1>
+                        <p class="section-desc">Insira os campos da sua semente de futuro para avaliação.</p>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 0.65rem;">
+                        <!-- Connection Badge -->
+                        <div id="draft-key-badge" class="badge api-status-badge disconnected">
+                            <i class="fa-solid fa-circle-xmark"></i> Chave API Desconectada
+                        </div>
+                        <div class="natal-star-inline" aria-hidden="true" title="Estrela de Natal">
+                            <svg viewBox="0 0 64 76" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <circle cx="32" cy="28" r="20" fill="currentColor" opacity="0.12"/>
+                                <path d="M32 10L34.5 24.8L48 28L34.5 31.2L32 46L29.5 31.2L16 28L29.5 24.8L32 10Z" fill="currentColor" opacity="0.52" transform="rotate(45 32 28)"/>
+                                <path d="M32 2L35.4 24.2L58 28L35.4 31.8L32 74L28.6 31.8L6 28L28.6 24.2L32 2Z" fill="currentColor"/>
+                                <circle cx="32" cy="28" r="3.2" fill="#fffdf7"/>
+                            </svg>
+                        </div>
                     </div>
                 </div>
 
-                <form id="semente-form" onsubmit="event.preventDefault();">
-                    <!-- Title Input -->
-                    <div class="form-group">
-                        <label for="titulo-input">Título da Semente</label>
-                        <input type="text" id="titulo-input"
-                            placeholder="Ex: JAPÃO REDEFINE ESTRATÉGIA DE ESTOQUES DE ARROZ COM VENDA DIRETA..."
-                            autocomplete="off">
-                        <div class="form-meta">
-                            <span class="help-text">Deve ser claro, factual e alinhado com a classificação. Evite
-                                títulos discursivos.</span>
-                            <span id="titulo-word-count" class="word-badge">0 palavras</span>
+                <!-- Faixa Sazonal de Boas Festas (Visível apenas no Tema de Natal) -->
+                <div class="natal-season-banner" role="note" aria-label="Mensagem de Boas Festas">
+                    <svg class="natal-banner-holly" width="22" height="16" viewBox="0 0 28 20" fill="none" aria-hidden="true">
+                        <path d="M14 11C10.5 6.5 5 5 1.5 8.5C4.5 11.8 8 14 13.2 12.8" fill="#2e8b5e"/>
+                        <path d="M14 11C17.5 6.5 23 5 26.5 8.5C23.5 11.8 20 14 14.8 12.8" fill="#2e8b5e"/>
+                        <path d="M14 11C12.8 7 13.2 3.5 14 1.5C14.8 3.5 15.2 7 14 11Z" fill="#e0b963" opacity="0.85"/>
+                        <circle cx="14" cy="12.5" r="2.4" fill="#d93044"/>
+                        <circle cx="11.4" cy="15" r="1.9" fill="#b01a2c"/>
+                        <circle cx="16.6" cy="15" r="1.9" fill="#b01a2c"/>
+                    </svg>
+                    <p class="natal-season-text">
+                        <strong>Boas Festas e um próspero 2027</strong>
+                        <span class="natal-season-sep" aria-hidden="true">✦</span>
+                        <span>Que o novo ano traga visão estratégica, ciência e grandes realizações.</span>
+                    </p>
+                </div>
+
+                <!-- Draft state warning when API Key is missing -->
+                <div id="draft-no-key-card" class="glass-card" style="margin-bottom: 1.5rem; display: none; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.25rem 1.5rem;">
+                    <div style="display: flex; align-items: center; gap: 0.85rem;">
+                        <i class="fa-solid fa-lock text-warning" style="font-size: 1.5rem; color: var(--warning); flex-shrink: 0;"></i>
+                        <div>
+                            <h3 style="margin: 0; font-size: 1.1rem; font-weight: 700; color: var(--text-primary);">Chave de API Necessária</h3>
+                            <p style="margin: 0.15rem 0 0 0; font-size: 0.85rem; color: var(--text-secondary);">Para realizar a avaliação avançada com inteligência artificial, configure a chave Gemini.</p>
                         </div>
                     </div>
+                    <button type="button" id="btn-go-to-api-settings" class="btn btn-primary" style="flex-shrink: 0; display: inline-flex; align-items: center; gap: 0.5rem;">
+                        <i class="fa-solid fa-key"></i> Configurar Chave API
+                    </button>
+                </div>
 
-                    <!-- Description Input -->
-                    <div class="form-group">
-                        <label for="descricao-input">Parágrafo Descritivo (PD)</label>
-                        <textarea id="descricao-input" rows="6"
-                            placeholder="Descreva o evento factual, a tendência ou a estratégia detalhadamente, fornecendo o contexto necessário."></textarea>
-                        <div class="form-meta">
-                            <span class="help-text">Relato factual, objetivo e datado do sinal. Recomendado de 80 a 250
-                                palavras.</span>
-                            <span id="descricao-word-count" class="word-badge">0 palavras</span>
-                        </div>
-                    </div>
-
-                    <!-- Description Impacts (ID) -->
-                    <div class="form-group">
-                        <label for="impactos-input">Impactos Futuros em Defesa (ID)</label>
-                        <textarea id="impactos-input" rows="6"
-                            placeholder="Descreva as consequências, fragilidades e vulnerabilidades logísticas, sociais, de segurança ou soberania decorrentes do fato."></textarea>
-                        <div class="form-meta">
-                            <span class="help-text font-warning">Importante: Descreva apenas impactos e vulnerabilidades
-                                factuais. NUNCA faça recomendações.</span>
-                            <span id="impactos-word-count" class="word-badge">0 palavras</span>
-                        </div>
-                    </div>
-
-                    <!-- Classification Input -->
-                    <!-- Classification Input -->
-                    <div class="form-group">
-                        <label for="classificacao-select">Classificação Sugerida</label>
-                        <select id="classificacao-select">
-                            <option value="" disabled selected>Selecione uma categoria...</option>
-                            <option value="FPF">Fato Portador de Futuro (FPF) - Novidade</option>
-                            <option value="EA">Estratégia dos Atores (EA) - Intenção/Agência</option>
-                            <option value="TP">Tendência de Peso (TP) - Inércia</option>
-                            <option value="SI">Surpresa Inevitável (SI) - Latência</option>
-                            <option value="FPD">Fato Pré-Determinado (FPD) - Eventualidade</option>
-                            <option value="IC">Incerteza Crítica (IC) - Encruzilhada</option>
-                            <option value="Coringa">Coringa (Wild Card) - Ruptura</option>
-                        </select>
-                    </div>
-
-                    <!-- Action and Configuration Row -->
-                    <div class="action-row"
-                        style="display: flex; gap: 0.5rem; justify-content: space-between; width: 100%; flex-wrap: wrap;">
-                        <button type="button" id="btn-api-toggle" class="btn btn-secondary"
-                            style="flex: 1; justify-content: center; min-width: 140px;">
-                            <i class="fa-solid fa-key"></i> Configurar Chave API
-                        </button>
-                        <button type="button" id="btn-clear-fields" class="btn btn-secondary"
-                            style="flex: 1; justify-content: center; min-width: 140px;" title="Limpar todos os campos">
-                            <i class="fa-solid fa-trash-can"></i> Limpar Campos
-                        </button>
-                        <button type="button" id="btn-avaliar-ia" class="btn btn-primary btn-glow"
-                            style="flex: 1; justify-content: center; min-width: 140px;" disabled>
-                            <i class="fa-solid fa-circle-nodes"></i> Avaliar com IA
-                        </button>
-                    </div>
-
-                    <!-- Collapsible API Configuration Panel -->
-                    <div id="api-panel" class="collapsible-panel hidden">
-                        <div class="api-panel-content">
-                            <label for="api-key-input">Gemini API Key (salva localmente no navegador)</label>
-                            <div class="input-with-button">
-                                <input type="password" id="api-key-input"
-                                    placeholder="Insira sua Gemini API Key (AIzaSy...)">
-                                <button type="button" id="btn-save-key" class="btn btn-accent">Salvar</button>
+                <div class="glass-card">
+                    <form id="semente-form" onsubmit="event.preventDefault();">
+                        <!-- Title Input -->
+                        <div class="form-group">
+                            <label class="form-label" for="titulo-input">Título da Semente</label>
+                            <input type="text" id="titulo-input" class="form-input" placeholder="Ex: JAPÃO REDEFINE ESTRATÉGIA DE ESTOQUES DE ARROZ COM VENDA DIRETA..." autocomplete="off">
+                            <div class="form-meta">
+                                <span class="help-text">Deve ser claro, factual e alinhado com a classificação. Evite títulos discursivos.</span>
+                                <span id="titulo-word-count" class="word-badge">0 palavras</span>
                             </div>
-                            <label for="model-select" style="margin-top: 0.5rem; display: block;">Modelo Gemini</label>
-                            <select id="model-select" style="margin-top: 0.25rem;">
-                                <option value="gemini-3.5-flash">Gemini 3.5 Flash</option>
-                                <option value="gemini-2.5-flash" selected>Gemini 2.5 Flash (Recomendado)</option>
+                        </div>
+
+                        <!-- Description Input -->
+                        <div class="form-group">
+                            <label class="form-label" for="descricao-input">Parágrafo Descritivo (PD)</label>
+                            <textarea id="descricao-input" class="form-input" rows="5" placeholder="Descreva o evento factual, a tendência ou a estratégia detalhadamente, fornecendo o contexto necessário."></textarea>
+                            <div class="form-meta">
+                                <span class="help-text">Relato factual, objetivo e datado do sinal. Recomendado de 80 a 250 palavras.</span>
+                                <span id="descricao-word-count" class="word-badge">0 palavras</span>
+                            </div>
+                        </div>
+
+                        <!-- Description Impacts (ID) -->
+                        <div class="form-group">
+                            <label class="form-label" for="impactos-input">Impactos Futuros em Defesa (ID)</label>
+                            <textarea id="impactos-input" class="form-input" rows="5" placeholder="Descreva as consequências, fragilidades e vulnerabilidades logísticas, sociais, de segurança ou soberania decorrentes do fato."></textarea>
+                            <div class="form-meta">
+                                <span class="help-text font-warning">Importante: Descreva apenas impactos e vulnerabilidades factuais. NUNCA faça recomendações.</span>
+                                <span id="impactos-word-count" class="word-badge">0 palavras</span>
+                            </div>
+                        </div>
+
+                        <!-- Classification Input -->
+                        <div class="form-group">
+                            <label class="form-label" for="classificacao-select">Classificação Sugerida</label>
+                            <select id="classificacao-select">
+                                <option value="" disabled selected>Selecione uma categoria...</option>
+                                <option value="FPF">Fato Portador de Futuro (FPF) - Novidade</option>
+                                <option value="EA">Estratégia dos Atores (EA) - Intenção/Agência</option>
+                                <option value="TP">Tendência de Peso (TP) - Inércia</option>
+                                <option value="SI">Surpresa Inevitável (SI) - Latência</option>
+                                <option value="FPD">Fato Pré-Determinado (FPD) - Eventualidade</option>
+                                <option value="IC">Incerteza Crítica (IC) - Encruzilhada</option>
+                                <option value="Coringa">Coringa (Wild Card) - Ruptura</option>
                             </select>
-
-                            <!-- Lite Mode Toggle -->
-                            <div class="toggle-container"
-                                style="margin-top: 1rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem;">
-                                <span class="toggle-label"
-                                    style="font-size: 0.85rem; font-weight: 600; color: var(--text-primary);">Limitar
-                                    Contexto (Modo Lite)</span>
-                                <label class="switch">
-                                    <input type="checkbox" id="lite-mode-toggle" checked>
-                                    <span class="slider"></span>
-                                </label>
-                            </div>
-                            <p class="api-help"
-                                style="margin-top: 0.4rem; line-height: 1.35; color: var(--danger); font-weight: 600;">
-                                Desabilite o modo lite apenas se você tem um plano pago do Gemini. Se sua conta for
-                                gratuita, desabilitar causará erro de limite de cota (Quota Exceeded).</p>
-
-                            <p class="api-help"
-                                style="margin-top: 0.75rem; border-top: 1px solid var(--panel-border); padding-top: 0.5rem;">
-                                Configure sua chave Gemini de forma 100% segura localmente no navegador.</p>
                         </div>
-                    </div>
-                </form>
+
+                        <!-- Action Row -->
+                        <div class="action-row">
+                            <button type="button" id="btn-clear-fields" class="btn btn-secondary" style="flex: 1;" title="Limpar todos os campos">
+                                <i class="fa-solid fa-trash-can"></i> Limpar Campos
+                            </button>
+                            <button type="button" id="btn-avaliar-ia" class="btn btn-primary btn-glow" style="flex: 1.5;" disabled>
+                                <i class="fa-solid fa-circle-nodes"></i> Avaliar com IA
+                            </button>
+                        </div>
+                    </form>
+                </div>
             </section>
 
-            <!-- Right Column: Diagnostics and Evaluation Panel (AI Only) -->
-            <section class="panel glass-panel diagnostics-panel">
-                <div class="panel-header">
-                    <h2><i class="fa-solid fa-square-poll-vertical"></i> Diagnóstico da Semente</h2>
-                    <p class="panel-subtitle">Resultado da avaliação detalhada pela IA.</p>
+            <!-- SECTION 2: DIAGNOSTICS -->
+            <section id="section-diagnostics" class="content-section">
+                <div class="section-header">
+                    <div>
+                        <h1 class="section-title">Diagnóstico da Semente</h1>
+                        <p class="section-desc">Resultado da avaliação detalhada gerada pela Inteligência Artificial.</p>
+                    </div>
                 </div>
 
-                <div class="diagnostics-content">
-                    <!-- State 1: No API Key -->
-                    <div id="ia-state-no-key" class="ia-state-card active">
-                        <i class="fa-solid fa-lock ia-state-icon" style="margin-bottom: 0.5rem;"></i>
-                        <h3 style="margin-bottom: 0.5rem;">Chave de API Necessária</h3>
-                        <p style="margin-bottom: 1.5rem; max-width: 400px;">Para realizar a avaliação avançada,
-                            configure a chave Gemini clicando em <strong>Configurar Chave API</strong> à esquerda.</p>
+                <div class="glass-card" style="min-height: 400px; display: flex; flex-direction: column;">
+                    <div class="diagnostics-content" style="flex-grow: 1; display: flex; align-items: center; justify-content: center; width: 100%;">
+                        <!-- State 1: No API Key -->
+                        <div id="ia-state-no-key" class="ia-state-card active">
+                            <i class="fa-solid fa-lock ia-state-icon" style="margin-bottom: 0.5rem;"></i>
+                            <h3 style="margin-bottom: 0.5rem;">Chave de API Necessária</h3>
+                            <p style="margin-bottom: 1.5rem; max-width: 400px;">Para realizar a avaliação avançada, configure a chave Gemini na aba <strong>Configuração API</strong> na esquerda e salve.</p>
 
-                        <!-- Step-by-step instructions directly visible in the right panel -->
-                        <div class="api-tutorial"
-                            style="width: 100%; text-align: left; padding: 1.2rem; border-radius: 12px; background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(255, 255, 255, 0.06); font-size: 0.85rem;">
-                            <h4
-                                style="margin: 0 0 0.5rem 0; color: var(--warning); font-size: 0.85rem; display: flex; align-items: center; gap: 0.4rem;">
-                                <i class="fa-solid fa-circle-info"></i> Como obter sua chave gratuitamente:
-                            </h4>
-                            <ol style="margin: 0; padding-left: 1.15rem; color: var(--text-secondary);">
-                                <li style="margin-bottom: 0.4rem; line-height: 1.4;">Acesse o portal do <strong><a
-                                            href="https://aistudio.google.com/" target="_blank" rel="noopener"
-                                            style="color: var(--accent); text-decoration: none;">Google AI Studio <i
-                                                class="fa-solid fa-arrow-up-right-from-square"
-                                                style="font-size: 0.75rem;"></i></a></strong> e logue com sua conta
-                                    Google.</li>
-                                <li style="margin-bottom: 0.4rem; line-height: 1.4;">No canto superior ou menu lateral,
-                                    clique em <strong>"Get API key"</strong> (Obter chave de API).</li>
-                                <li style="margin-bottom: 0.4rem; line-height: 1.4;">Clique em <strong>"Create API
-                                        key"</strong> e selecione a opção <strong>"Create API key in new
-                                        project"</strong>.</li>
-                                <li style="margin-bottom: 0.4rem; line-height: 1.4;">Copie a chave gerada (que inicia
-                                    com <code>AIzaSy...</code>), abra as configurações à esquerda, cole no campo e
-                                    clique em <strong>Salvar</strong>.</li>
-                            </ol>
-                            <div class="tutorial-warning"
-                                style="margin: 0.6rem 0 0 0; font-size: 0.75rem; color: var(--text-secondary); display: flex; align-items: center; gap: 0.4rem;">
-                                <i class="fa-solid fa-shield-halved" style="color: var(--success);"></i>
-                                <span><strong>Privacidade & Segurança:</strong> Sua chave é armazenada apenas localmente
-                                    no seu próprio navegador e nunca é enviada a terceiros.</span>
+                            <!-- Instructions directly visible -->
+                            <div class="api-tutorial" style="width: 100%; text-align: left; padding: 1.2rem; border-radius: 12px; background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(255, 255, 255, 0.06); font-size: 0.85rem;">
+                                <h4 style="margin: 0 0 0.5rem 0; color: var(--warning); font-size: 0.85rem; display: flex; align-items: center; gap: 0.4rem;">
+                                    <i class="fa-solid fa-circle-info"></i> Como obter sua chave gratuitamente:
+                                </h4>
+                                <ol style="margin: 0; padding-left: 1.15rem; color: var(--text-secondary);">
+                                    <li style="margin-bottom: 0.4rem; line-height: 1.4;">Acesse o portal do <strong><a href="https://aistudio.google.com/" target="_blank" rel="noopener" style="color: var(--accent); text-decoration: none;">Google AI Studio <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 0.75rem;"></i></a></strong> e logue com sua conta Google.</li>
+                                    <li style="margin-bottom: 0.4rem; line-height: 1.4;">No menu lateral (normalmente no canto inferior esquerdo), clique no ícone de chave <i class="fa-solid fa-key" style="font-size: 0.8rem; color: var(--accent);"></i> <strong>"Get API key"</strong> (Obter chave de API).</li>
+                                    <li style="margin-bottom: 0.4rem; line-height: 1.4;">Clique em <strong>"Create API key"</strong> e selecione a opção <strong>"Create API key in new project"</strong>.</li>
+                                    <li style="margin-bottom: 0.4rem; line-height: 1.4;">Copie a chave gerada (que inicia com <code>AIzaSy...</code>), abra as configurações à esquerda, cole no campo e clique em <strong>Salvar</strong>.</li>
+                                </ol>
+                                <div class="tutorial-warning" style="margin: 0.6rem 0 0 0; font-size: 0.75rem; color: var(--text-secondary); display: flex; align-items: center; gap: 0.4rem;">
+                                    <i class="fa-solid fa-shield-halved" style="color: var(--success);"></i>
+                                    <span><strong>Privacidade & Segurança:</strong> Sua chave é armazenada apenas localmente no seu próprio navegador e nunca é enviada a terceiros.</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- State 2: Ready for Evaluation -->
+                        <div id="ia-state-prompt" class="ia-state-card">
+                            <i class="fa-solid fa-wand-magic-sparkles ia-state-icon text-accent" style="margin-bottom: 0.5rem;"></i>
+                            <h3 style="margin-bottom: 0.5rem;">Pronto para Avaliação</h3>
+                            <p style="margin-bottom: 1.5rem; max-width: 400px;">Preencha a aba <strong>Rascunho</strong> e clique em <strong>Avaliar com IA</strong> para iniciar a revisão baseada no histórico de conversas.</p>
+                            
+                            <div class="api-tutorial" style="width: 100%; text-align: left; padding: 1.2rem; border-radius: 12px; background: rgba(16, 185, 129, 0.03); border: 1px solid rgba(16, 185, 129, 0.15); font-size: 0.85rem;">
+                                <h4 style="margin: 0 0 0.50rem 0; color: var(--success); font-weight: 600; font-size: 0.95rem; display: flex; align-items: center; gap: 0.5rem;">
+                                    <i class="fa-solid fa-circle-check"></i> Chave API Conectada
+                                </h4>
+                                <p style="margin: 0; font-size: 0.85rem; color: var(--text-secondary); line-height: 1.45;">
+                                    A plataforma está conectada com sucesso ao modelo selecionado e pronta para avaliar suas Sementes de Futuro.
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- State 3: Loading -->
+                        <div id="ia-state-loading" class="ia-state-card">
+                            <div class="spinner"></div>
+                            <h3>Analisando Rascunho...</h3>
+                        </div>
+
+                        <!-- State 4: Results -->
+                        <div id="ia-state-results" class="ia-state-card">
+                            <div style="width: 100%; text-align: center; margin-bottom: 1.5rem;">
+                                <span class="results-disclaimer" style="color: var(--danger); font-size: 0.95rem; font-weight: 700; display: inline-flex; align-items: center; gap: 0.4rem;">
+                                    <i class="fa-solid fa-triangle-exclamation"></i> Lembre-se: Reavalie criticamente antes de usar!
+                                </span>
+                            </div>
+                            <div class="ia-results-actions" style="display: flex; gap: 0.75rem; width: 100%; margin-bottom: 1.25rem; justify-content: center;">
+                                <button type="button" id="btn-copy-results" class="btn btn-secondary btn-small" title="Copiar diagnóstico" style="display: inline-flex; align-items: center; gap: 0.4rem; cursor: pointer; border-radius: 8px; font-size: 0.8rem; font-weight: 600; padding: 0.4rem 0.8rem;">
+                                    <i class="fa-solid fa-copy"></i> Copiar Resultados
+                                </button>
+                                <button type="button" id="btn-clear-results" class="btn btn-secondary btn-small" title="Limpar diagnóstico" style="display: inline-flex; align-items: center; gap: 0.4rem; cursor: pointer; border-radius: 8px; font-size: 0.8rem; font-weight: 600; padding: 0.4rem 0.8rem;">
+                                    <i class="fa-solid fa-xmark"></i> Limpar Resultados
+                                </button>
+                            </div>
+                            <div id="ia-output-container" class="markdown-body"></div>
+                        </div>
+
+                        <!-- State 5: Error -->
+                        <div id="ia-state-error" class="ia-state-card">
+                            <i class="fa-solid fa-circle-xmark text-danger ia-state-icon"></i>
+                            <h3>Erro na Chamada do Gemini</h3>
+                            <p id="api-error-message">Ocorreu um erro ao conectar com o serviço do Gemini. Verifique sua chave de API nas configurações e tente novamente.</p>
+                            <button type="button" id="btn-retry-eval" class="btn btn-primary" style="margin-top: 1rem;">Tentar Novamente</button>
+                            <div class="error-tip-card">
+                                <div style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; font-weight: 700; color: var(--warning);">
+                                    <i class="fa-solid fa-lightbulb"></i>
+                                    <span>Dica: tente alterar o modelo</span>
+                                </div>
+                                <button type="button" id="btn-error-go-to-settings" class="btn btn-secondary" style="display: inline-flex; align-items: center; gap: 0.45rem; font-size: 0.85rem;">
+                                    <i class="fa-solid fa-key"></i> Configurações API
+                                </button>
                             </div>
                         </div>
                     </div>
+                </div>
+            </section>
 
-                    <!-- State 2: Prompt for Evaluation -->
-                    <div id="ia-state-prompt" class="ia-state-card">
-                        <i class="fa-solid fa-wand-magic-sparkles ia-state-icon text-accent"
-                            style="margin-bottom: 0.5rem;"></i>
-                        <h3 style="margin-bottom: 0.5rem;">Pronto para Avaliação</h3>
-                        <p style="margin-bottom: 1.5rem; max-width: 400px;">Preencha os campos da Semente de Futuro à
-                            esquerda e clique em <strong>Avaliar com IA</strong> para iniciar a revisão detalhada
-                            baseada no clone de sua conversa.</p>
-
-                        <!-- Confirmation state showing API is connected -->
-                        <div class="api-tutorial"
-                            style="width: 100%; text-align: left; padding: 1.2rem; border-radius: 12px; background: rgba(16, 185, 129, 0.03); border: 1px solid rgba(16, 185, 129, 0.15); font-size: 0.85rem;">
-                            <h4
-                                style="margin: 0 0 0.50rem 0; color: var(--success); font-family: 'Outfit', sans-serif; font-weight: 600; font-size: 0.95rem; display: flex; align-items: center; gap: 0.5rem;">
-                                <i class="fa-solid fa-circle-check"></i> Chave Gemini Conectada
-                            </h4>
-                            <p style="margin: 0; font-size: 0.85rem; color: var(--text-secondary); line-height: 1.45;">
-                                A plataforma está conectada com sucesso ao modelo selecionado e o histórico completo da
-                                conversa original está carregado na memória. Pronto para iniciar.
-                            </p>
-                        </div>
+            <!-- SECTION 3: API CONFIG -->
+            <section id="section-settings" class="content-section">
+                <div class="section-header" style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+                    <div>
+                        <h1 class="section-title">Configurações da API</h1>
+                        <p class="section-desc">Insira suas credenciais para conectar com o LLM.</p>
                     </div>
-
-                    <!-- State 3: Loading -->
-                    <div id="ia-state-loading" class="ia-state-card">
-                        <div class="spinner"></div>
-                        <h3>Analisando Rascunho...</h3>
+                    <!-- Connection Badge -->
+                    <div id="settings-key-badge" class="badge api-status-badge disconnected">
+                        <i class="fa-solid fa-circle-xmark"></i> Chave API Desconectada
                     </div>
+                </div>
 
-                    <!-- State 4: Results Rendered -->
-                    <div id="ia-state-results" class="ia-state-card">
-                        <div class="ia-results-header" style="justify-content: center; width: 100%;">
-                            <span class="results-disclaimer"
-                                style="color: var(--danger); font-size: 0.95rem; font-weight: 700; display: flex; align-items: center; gap: 0.4rem; width: 100%; justify-content: center; text-align: center;">
-                                <i class="fa-solid fa-triangle-exclamation"></i> Lembre-se: Reavalie criticamente antes
-                                de usar!
+                <!-- Collapsible API Key Instructions Card (Above Settings) -->
+                <div class="glass-card" style="margin-bottom: 1.5rem; padding: 1.15rem 1.5rem;">
+                    <details id="settings-api-tutorial" class="api-tutorial-collapsible" open>
+                        <summary class="api-tutorial-summary">
+                            <span style="display: flex; align-items: center; gap: 0.5rem; color: var(--warning); font-weight: 700; font-size: 0.92rem;">
+                                <i class="fa-solid fa-circle-info"></i> Como obter sua chave gratuitamente
                             </span>
+                            <i class="fa-solid fa-chevron-down api-tutorial-chevron"></i>
+                        </summary>
+                        <div class="api-tutorial" style="width: 100%; text-align: left; padding: 1rem 0.25rem 0.25rem 0.25rem; font-size: 0.85rem; margin-top: 0.75rem; border-top: 1px solid var(--border-color);">
+                            <ol style="margin: 0; padding-left: 1.15rem; color: var(--text-secondary);">
+                                <li style="margin-bottom: 0.4rem; line-height: 1.4;">Acesse o portal do <strong><a href="https://aistudio.google.com/" target="_blank" rel="noopener" style="color: var(--accent); text-decoration: none;">Google AI Studio <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 0.75rem;"></i></a></strong> e logue com sua conta Google.</li>
+                                <li style="margin-bottom: 0.4rem; line-height: 1.4;">No menu lateral (normalmente no canto inferior esquerdo), clique no ícone de chave <i class="fa-solid fa-key" style="font-size: 0.8rem; color: var(--accent);"></i> <strong>"Get API key"</strong> (Obter chave de API).</li>
+                                <li style="margin-bottom: 0.4rem; line-height: 1.4;">Clique em <strong>"Create API key"</strong> e selecione a opção <strong>"Create API key in new project"</strong>.</li>
+                                <li style="margin-bottom: 0.4rem; line-height: 1.4;">Copie a chave gerada (que inicia com <code>AIzaSy...</code>), cole no campo abaixo e clique em <strong>Salvar</strong>.</li>
+                            </ol>
+                            <div class="tutorial-warning" style="margin: 0.65rem 0 0 0; font-size: 0.75rem; color: var(--text-secondary); display: flex; align-items: center; gap: 0.4rem;">
+                                <i class="fa-solid fa-shield-halved" style="color: var(--success);"></i>
+                                <span><strong>Privacidade & Segurança:</strong> Sua chave é armazenada apenas localmente no seu próprio navegador e nunca é enviada a terceiros.</span>
+                            </div>
                         </div>
-                        <div class="ia-results-actions" style="display: flex; gap: 0.75rem; width: 100%; margin-bottom: 1.25rem; justify-content: center;">
-                            <button type="button" id="btn-copy-results" class="btn btn-secondary btn-small" title="Copiar diagnóstico" style="display: inline-flex; align-items: center; gap: 0.4rem; cursor: pointer; border-radius: 8px; font-size: 0.8rem; font-weight: 600; padding: 0.4rem 0.8rem;">
-                                <i class="fa-solid fa-copy"></i> Copiar Resultados
-                            </button>
-                            <button type="button" id="btn-clear-results" class="btn btn-secondary btn-small" title="Limpar diagnóstico" style="display: inline-flex; align-items: center; gap: 0.4rem; cursor: pointer; border-radius: 8px; font-size: 0.8rem; font-weight: 600; padding: 0.4rem 0.8rem;">
-                                <i class="fa-solid fa-xmark"></i> Limpar Resultados
-                            </button>
+                    </details>
+                </div>
+
+                <div class="glass-card">
+                    <div class="form-group">
+                        <label class="form-label" for="api-key-input">Gemini API Key (salva localmente no navegador)</label>
+                        <div class="input-with-button">
+                            <input type="password" id="api-key-input" placeholder="Insira sua Gemini API Key (AIzaSy...)">
+                            <button type="button" id="btn-save-key" class="btn btn-accent">Salvar</button>
                         </div>
-                        <!-- AI Output Rendered here via marked.js -->
-                        <div id="ia-output-container" class="markdown-body"></div>
+                        <p id="api-key-feedback" style="display: none; margin: 0.5rem 0 0 0; font-size: 0.82rem; font-weight: 600;"></p>
                     </div>
 
-                    <!-- State 5: Error -->
-                    <div id="ia-state-error" class="ia-state-card">
-                        <i class="fa-solid fa-circle-xmark text-danger ia-state-icon"></i>
-                        <h3>Erro na Chamada do Gemini</h3>
-                        <p id="api-error-message">Ocorreu um erro ao conectar com o serviço do Gemini. Verifique sua
-                            chave de API e sua conexão de rede.</p>
-                        <button type="button" id="btn-retry-eval" class="btn btn-primary">Tentar Novamente</button>
+                    <div class="form-group">
+                        <label class="form-label" for="model-select">Modelo Gemini</label>
+                        <select id="model-select">
+                            <option value="gemini-2.5-flash" selected>Gemini 2.5 Flash (Recomendado)</option>
+                            <option value="gemini-3.8-flash">Gemini 3.8 Flash</option>
+                            <option value="gemini-3.6-flash">Gemini 3.6 Flash</option>
+                            <option value="gemini-3.5-flash">Gemini 3.5 Flash</option>
+                            <option value="gemini-flash-latest">Gemini Flash Latest (Automático)</option>
+                        </select>
+                        <div class="model-guide-box">
+                            <div style="font-weight: 700; color: var(--text-primary); margin-bottom: 0.35rem; display: flex; align-items: center; gap: 0.4rem;">
+                                <i class="fa-solid fa-circle-question" style="color: var(--accent);"></i> Que modelo devo escolher?
+                            </div>
+                            <ul style="margin: 0; padding-left: 1.15rem; display: flex; flex-direction: column; gap: 0.25rem;">
+                                <li><strong>Gemini 2.5 Flash (Recomendado):</strong> Sugestão do desenvolvedor, contudo, por ser mais antiga, pode não estar disponível para todos os usuários. Se for o seu caso, ao clicar em "Avaliar com IA" o sistema vai retornar uma mensagem de <em>"This model models/gemini-2.5-flash is no longer available to new users..."</em>.</li>
+                                <li><strong>Gemini 3.5 Flash:</strong> Está sendo descontinuado e incorporado no 3.6. Escolha apenas se os outros estiverem dando erro.</li>
+                                <li><strong>Gemini 3.6 ou 3.8 Flash:</strong> São versões mais recentes e funcionam suficientemente bem, mas são mais tolerantes do que a versão 2.5. Pequenos erros podem passar despercebidos.</li>
+                                <li><strong>Gemini Flash Latest (Automático):</strong> Aponta automaticamente para a versão Flash estável mais atual liberada pelo Google.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Lite Mode Toggle -->
+                    <div class="form-group" style="border-top: 1px solid var(--border-color); padding-top: 1.5rem; margin-top: 1.5rem;">
+                        <div style="display: flex; align-items: center; justify-content: space-between; gap: 1rem;">
+                            <span class="form-label" style="margin: 0;">Limitar Contexto (Modo Lite)</span>
+                            <label class="switch">
+                                <input type="checkbox" id="lite-mode-toggle" checked>
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        <p class="help-text" style="color: var(--danger); font-weight: 600; margin-top: 0.5rem; line-height: 1.4;">
+                            Desabilite o modo lite apenas se você possui um plano pago do Gemini. Se sua conta for gratuita, desabilitar causará erro de limite de cota (Quota Exceeded).
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION 4: ADMIN CONTROL -->
+            <section id="section-admin" class="content-section">
+                <div class="section-header">
+                    <div>
+                        <h1 class="section-title">Controle de Usuários</h1>
+                        <p class="section-desc">Aprove e gerencie o acesso de usuários ao Copiloto SFD.</p>
+                    </div>
+                </div>
+
+                <!-- Pending Users Card -->
+                <div class="glass-card mb-4">
+                    <h3 class="mb-4" style="font-family: var(--font-heading); display: flex; align-items: center; gap: 0.5rem; color: var(--text-primary);">
+                        <i class="fa-solid fa-users" style="color: var(--accent);"></i> Usuários Pendentes de Aprovação
+                    </h3>
+                    <div class="table-container">
+                        <table class="custom-table">
+                            <thead>
+                                <tr>
+                                    <th>E-mail do Usuário</th>
+                                    <th style="width: 200px; text-align: center;">Duração do Acesso</th>
+                                    <th style="width: 150px; text-align: center;">Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbody-pending-users">
+                                <!-- Dynamic rows loaded via js -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Approved Users Card -->
+                <div class="glass-card">
+                    <h3 class="mb-4" style="font-family: var(--font-heading); display: flex; align-items: center; gap: 0.5rem; color: var(--text-primary);">
+                        <i class="fa-solid fa-user-check" style="color: var(--success);"></i> Usuários Aprovados
+                    </h3>
+                    <div class="table-container">
+                        <table class="custom-table">
+                            <thead>
+                                <tr>
+                                    <th>E-mail do Usuário</th>
+                                    <th style="width: 120px; text-align: center;">Privilégio</th>
+                                    <th style="width: 220px; text-align: center;">Validade do Acesso</th>
+                                    <th style="width: 150px; text-align: center;">Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbody-approved-users">
+                                <!-- Dynamic rows loaded via js -->
+                            </tbody>
+                        </table>
                     </div>
                 </div>
             </section>
         </main>
-        
-        <!-- Footer -->
-        <footer class="app-footer">
-            <p>Idealizado por <strong>Vinicius Janick</strong> • Desenvolvido com <strong>Google Antigravity</strong></p>
-            <p style="margin-top: 0.25rem; font-weight: 500;">Versão 1.2.0</p>
-        </footer>
+    </div>
+
+    <!-- Embedded Classic Version (1.2.1) Overlay - Preserves Active Session -->
+    <div id="classic-version-overlay" style="display: none; position: fixed; inset: 0; width: 100vw; height: 100dvh; z-index: 9000; background: var(--bg-main);">
+        <iframe id="classic-version-frame" title="Copiloto SFD - Versão Clássica 1.2.1" style="width: 100%; height: 100%; border: none; display: block;"></iframe>
     </div>
 
     <!-- Application Script -->

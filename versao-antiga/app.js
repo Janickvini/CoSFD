@@ -79,10 +79,10 @@ async function fetchProfileAndSetupUI(user) {
     
     currentUserProfile = data;
     const now = new Date();
-    const isExpired = data.expires_at_sfd ? new Date(data.expires_at_sfd) < now : false;
+    const isExpired = data.expires_sfd ? new Date(data.expires_sfd) < now : false;
     
     // Verificação de permissão específica para o Copiloto SFD
-    const isApprovedSFD = (data.is_aproved_sfd === true);
+    const isApprovedSFD = (data.approved_sfd === true);
     
     if (!isApprovedSFD || isExpired) {
         const customMsg = isExpired ? "Sua licença de acesso ao Copiloto SFD expirou." : "Seu cadastro foi realizado, mas precisa ser aprovado pelo administrador para acessar o <b>Copiloto SFD</b>.";
@@ -716,10 +716,12 @@ const btnClearResults = document.getElementById('btn-clear-results');
 
 if (btnCopyResults) {
     btnCopyResults.addEventListener('click', () => {
-        const textToCopy = lastResponseText || iaOutputContainer.innerText;
-        if (!textToCopy) return;
+        const plainText = (iaOutputContainer ? iaOutputContainer.innerText : '')
+            .replace(/\n{3,}/g, '\n\n')
+            .trim();
+        if (!plainText) return;
 
-        navigator.clipboard.writeText(textToCopy).then(() => {
+        navigator.clipboard.writeText(plainText).then(() => {
             const originalHTML = btnCopyResults.innerHTML;
             btnCopyResults.innerHTML = '<i class="fa-solid fa-check"></i> Copiado!';
             btnCopyResults.style.backgroundColor = 'var(--success)';

@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Copiloto SFD 2.0.1a - Avaliador de Sementes de Futuro</title>
+    <title>Copiloto SFD 2.1.0 - Avaliador de Sementes de Futuro</title>
     <!-- Google Fonts: Plus Jakarta Sans (headings) and Inter (body) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,10 +13,12 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <!-- Marked.js for safe client-side Markdown rendering -->
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <!-- jsPDF for vector PDF diagnostics report export -->
+    <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 
-    <!-- Version 2.0.1a Base Stylesheet -->
+    <!-- Version 2.1.0 Base Stylesheet -->
     <link rel="stylesheet" href="styles.css">
-    <!-- Dynamic Visual Theme Override (Tema de Natal padrão na v2.0.1a) -->
+    <!-- Dynamic Visual Theme Override (Tema de Natal padrão na v2.1.0) -->
     <link rel="stylesheet" href="style_natal.css" id="visual-theme-stylesheet">
 
     <!-- Supabase Client Library -->
@@ -142,8 +144,12 @@
                 </a>
             </div>
 
-            <ul class="nav-menu" style="display: flex; flex-direction: column; gap: 0.5rem; flex-grow: 1;">
-                <li class="nav-item active" data-target="section-draft">
+            <ul class="nav-menu" style="display: flex; flex-direction: column; gap: 0.45rem; flex-grow: 1;">
+                <li class="nav-item active" id="nav-item-seeds" data-target="section-seeds">
+                    <i class="fa-solid fa-seedling"></i>
+                    <span>Minhas Sementes</span>
+                </li>
+                <li class="nav-item" id="nav-item-draft" data-target="section-draft">
                     <i class="fa-solid fa-pen-to-square"></i>
                     <span>Rascunho</span>
                 </li>
@@ -151,17 +157,41 @@
                     <i class="fa-solid fa-square-poll-vertical"></i>
                     <span>Diagnóstico</span>
                 </li>
-                <li class="nav-item" data-target="section-settings">
+                <li class="nav-item" id="nav-item-settings" data-target="section-settings">
                     <i class="fa-solid fa-key"></i>
                     <span>Configuração API</span>
                 </li>
-                <li class="nav-item" id="nav-item-admin" data-target="section-admin" style="display: none; border-top: 1px solid rgba(255,255,255,0.06); padding-top: 0.75rem; margin-top: 0.25rem;">
-                    <i class="fa-solid fa-user-shield"></i>
-                    <span>Administrador</span>
+
+                <!-- Sidebar Active Seed Card -->
+                <li style="margin-top: auto; padding-top: 0.75rem; list-style: none;">
+                    <div id="active-seed-bar" class="active-project-bar sidebar-project-card">
+                        <div class="active-project-info">
+                            <div class="sidebar-project-kicker">
+                                <i class="fa-solid fa-seedling" style="color: var(--accent);"></i>
+                                <span class="active-project-label">Semente Ativa</span>
+                            </div>
+                            <strong id="active-seed-name" class="sidebar-project-name">Rascunho sem semente</strong>
+                            <span id="active-seed-status" class="project-status-pill status-draft"><i class="fa-solid fa-file-pen"></i> Não salvo</span>
+                        </div>
+                        <div class="active-project-actions">
+                            <button type="button" class="btn btn-primary btn-small w-100" id="btn-save-seed" title="Salva a semente na nuvem (Ctrl+S / Cmd+S)">
+                                <i class="fa-solid fa-cloud-arrow-up"></i> <span id="btn-save-seed-text">Salvar Semente</span>
+                            </button>
+                            <div class="sidebar-project-subactions">
+                                <button type="button" class="btn btn-secondary btn-small" id="btn-bar-new-seed" title="Cria uma nova semente em branco">
+                                    <i class="fa-solid fa-plus"></i> Nova
+                                </button>
+                                <button type="button" class="btn btn-secondary btn-small" id="btn-bar-open-seeds" title="Voltar para a lista de sementes salvas">
+                                    <i class="fa-solid fa-folder-open"></i> Sementes
+                                </button>
+                            </div>
+                        </div>
+                    </div>
                 </li>
+
                 <!-- Permanent Disclaimer / Banner de Isenção -->
-                <li style="margin-top: auto; padding-top: 1rem; list-style: none;">
-                    <div class="disclaimer-banner" style="padding: 0.8rem; border-radius: 8px; font-size: 0.75rem; display: flex; flex-direction: column; gap: 0.35rem;">
+                <li style="padding-top: 0.6rem; list-style: none;">
+                    <div class="disclaimer-banner" style="padding: 0.75rem; border-radius: 8px; font-size: 0.75rem; display: flex; flex-direction: column; gap: 0.35rem;">
                         <div class="disclaimer-icon" style="font-size: 1rem; color: var(--warning); display: flex; align-items: center; gap: 0.4rem;">
                             <i class="fa-solid fa-triangle-exclamation"></i> <strong style="color: var(--warning); text-transform: uppercase; font-size: 0.7rem; letter-spacing: 0.8px; margin: 0;">Aviso de Responsabilidade</strong>
                         </div>
@@ -171,7 +201,7 @@
                     </div>
                 </li>
 
-                <li class="nav-item" id="btn-logout" style="border-top: 1px solid var(--border-soft); padding-top: 0.75rem; margin-top: 0.5rem; color: var(--danger) !important;">
+                <li class="nav-item" id="btn-logout" style="border-top: 1px solid var(--border-soft); padding-top: 0.75rem; margin-top: 0.35rem; color: var(--danger) !important;">
                     <i class="fa-solid fa-right-from-bracket" style="color: var(--danger);"></i>
                     <span>Sair da Conta</span>
                 </li>
@@ -209,16 +239,103 @@
                 <button class="btn btn-secondary btn-small" id="btn-toggle-theme" title="Alternar Tema" style="display: flex; align-items: center; justify-content: center; gap: 0.45rem; cursor: pointer; width: 100%; margin-bottom: 0.9rem;">
                     <i class="fa-solid fa-moon"></i> <span id="theme-btn-text">Modo Escuro</span>
                 </button>
-                <p style="font-size: 0.75rem; line-height: 1.45;">Idealizado por <strong>Vinicius Janick</strong><br>Desenvolvido com <strong>Google Antigravity</strong></p>
-                <p style="font-size: 0.75rem; margin-top: 0.25rem; font-weight: 600; color: var(--text-primary);">Versão 2.0.1a</p>
-                <p style="font-size: 0.65rem; margin-top: 0.45rem; opacity: 0.65;">Copyright © 2026</p>
+                <p style="font-size: 0.72rem; line-height: 1.5; color: var(--text-muted);">
+                    © 2026 VJ Futuros<br>
+                    Desenvolvido por <strong>Vinicius Janick</strong><br>
+                    Operacionalizado via <strong>Google Antigravity</strong><br>
+                    <span style="font-weight: 600; color: var(--text-primary);">v. 2.1.0</span>
+                </p>
             </div>
         </aside>
 
         <main class="main-content">
 
+            <!-- SECTION 0: MY SEEDS (Landing Screen after Login) -->
+            <section id="section-seeds" class="content-section active">
+                <div class="section-header" style="flex-wrap: wrap; gap: 1rem;">
+                    <div style="flex: 1 1 320px; min-width: 0;">
+                        <h1 class="section-title">Minhas Sementes</h1>
+                        <p class="section-desc">Salve até 5 sementes de futuro na nuvem. Campos e diagnósticos ficam preservados na sua conta.</p>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; flex-shrink: 0;">
+                        <span id="seeds-quota-pill" class="seeds-quota-pill" title="Limite de sementes salvas por conta">
+                            <i class="fa-solid fa-seedling"></i> <span id="seeds-quota-text">0 / 5 sementes</span>
+                        </span>
+                        <button type="button" class="btn btn-secondary btn-small" id="btn-refresh-seeds" title="Recarrega a lista de sementes do servidor">
+                            <i class="fa-solid fa-rotate"></i> Atualizar
+                        </button>
+                        <button type="button" class="btn btn-primary btn-small" id="btn-create-seed">
+                            <i class="fa-solid fa-plus"></i> Nova Semente
+                        </button>
+                        <div class="natal-star-inline" aria-hidden="true" title="Estrela de Natal">
+                            <svg viewBox="0 0 64 76" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <circle cx="32" cy="28" r="20" fill="currentColor" opacity="0.12"/>
+                                <path d="M32 10L34.5 24.8L48 28L34.5 31.2L32 46L29.5 31.2L16 28L29.5 24.8L32 10Z" fill="currentColor" opacity="0.52" transform="rotate(45 32 28)"/>
+                                <path d="M32 2L35.4 24.2L58 28L35.4 31.8L32 74L28.6 31.8L6 28L28.6 24.2L32 2Z" fill="currentColor"/>
+                                <circle cx="32" cy="28" r="3.2" fill="#fffdf7"/>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Faixa Sazonal de Boas Festas (Visível apenas no Tema de Natal) -->
+                <div class="natal-season-banner" role="note" aria-label="Mensagem de Boas Festas">
+                    <svg class="natal-banner-holly" width="22" height="16" viewBox="0 0 28 20" fill="none" aria-hidden="true">
+                        <path d="M14 11C10.5 6.5 5 5 1.5 8.5C4.5 11.8 8 14 13.2 12.8" fill="#2e8b5e"/>
+                        <path d="M14 11C17.5 6.5 23 5 26.5 8.5C23.5 11.8 20 14 14.8 12.8" fill="#2e8b5e"/>
+                        <path d="M14 11C12.8 7 13.2 3.5 14 1.5C14.8 3.5 15.2 7 14 11Z" fill="#e0b963" opacity="0.85"/>
+                        <circle cx="14" cy="12.5" r="2.4" fill="#d93044"/>
+                        <circle cx="11.4" cy="15" r="1.9" fill="#b01a2c"/>
+                        <circle cx="16.6" cy="15" r="1.9" fill="#b01a2c"/>
+                    </svg>
+                    <p class="natal-season-text">
+                        <strong>Boas Festas e um próspero 2027</strong>
+                        <span class="natal-season-sep" aria-hidden="true">✦</span>
+                        <span>Que o novo ano traga visão estratégica, ciência e grandes realizações.</span>
+                    </p>
+                </div>
+
+                <!-- Search & Filter Bar -->
+                <div id="seeds-toolbar" class="seeds-toolbar" style="display: none;">
+                    <div class="seeds-search-wrap">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text" id="seeds-search-input" class="form-input" placeholder="Buscar por nome, título ou descrição..." autocomplete="off">
+                    </div>
+                    <select id="seeds-filter-class" class="seeds-filter-select" aria-label="Filtrar por classificação">
+                        <option value="">Todas as classificações</option>
+                        <option value="FPF">FPF — Fato Portador de Futuro</option>
+                        <option value="EA">EA — Estratégia dos Atores</option>
+                        <option value="TP">TP — Tendência de Peso</option>
+                        <option value="SI">SI — Surpresa Inevitável</option>
+                        <option value="FPD">FPD — Fato Pré-Determinado</option>
+                        <option value="IC">IC — Incerteza Crítica</option>
+                        <option value="Coringa">Coringa (Wild Card)</option>
+                    </select>
+                </div>
+
+                <div id="seeds-loading" class="glass-card" style="display: none; text-align: center; padding: 3rem;">
+                    <div class="spinner" style="margin: 0 auto 1rem auto; width: 36px; height: 36px;"></div>
+                    <p style="color: var(--text-secondary);">Carregando suas sementes...</p>
+                </div>
+
+                <div id="seeds-empty" class="glass-card" style="display: none; text-align: center; padding: 3rem 2rem;">
+                    <i class="fa-solid fa-seedling" style="font-size: 2.8rem; color: var(--accent); opacity: 0.9; margin-bottom: 1rem; display: block;"></i>
+                    <h3 style="font-family: var(--font-heading); margin-bottom: 0.5rem; color: var(--text-primary);">Nenhuma semente salva ainda</h3>
+                    <p style="color: var(--text-secondary); max-width: 480px; margin: 0 auto 1.5rem auto; font-size: 0.9rem;">
+                        Crie sua primeira semente para salvar permanentemente o título, parágrafo descritivo, impactos em defesa, classificação e o parecer gerado pela IA.
+                    </p>
+                    <button type="button" class="btn btn-primary" id="btn-create-first-seed">
+                        <i class="fa-solid fa-plus"></i> Criar Primeira Semente
+                    </button>
+                </div>
+
+                <div id="seeds-grid" class="projects-grid">
+                    <!-- Dynamic seed cards rendered by app.js -->
+                </div>
+            </section>
+
             <!-- SECTION 1: DRAFT FORM -->
-            <section id="section-draft" class="content-section active">
+            <section id="section-draft" class="content-section">
                 <div class="section-header" style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
                     <div>
                         <h1 class="section-title">Rascunho da Semente</h1>
@@ -319,11 +436,14 @@
                         </div>
 
                         <!-- Action Row -->
-                        <div class="action-row">
-                            <button type="button" id="btn-clear-fields" class="btn btn-secondary" style="flex: 1;" title="Limpar todos os campos">
+                        <div class="action-row" style="flex-wrap: wrap;">
+                            <button type="button" id="btn-clear-fields" class="btn btn-secondary" style="flex: 1; min-width: 140px;" title="Limpar todos os campos">
                                 <i class="fa-solid fa-trash-can"></i> Limpar Campos
                             </button>
-                            <button type="button" id="btn-avaliar-ia" class="btn btn-primary btn-glow" style="flex: 1.5;" disabled>
+                            <button type="button" id="btn-draft-save-seed" class="btn btn-secondary" style="flex: 1; min-width: 150px;" title="Salvar semente na nuvem (Ctrl+S / Cmd+S)">
+                                <i class="fa-solid fa-cloud-arrow-up"></i> Salvar Semente
+                            </button>
+                            <button type="button" id="btn-avaliar-ia" class="btn btn-primary btn-glow" style="flex: 1.5; min-width: 160px;" disabled>
                                 <i class="fa-solid fa-circle-nodes"></i> Avaliar com IA
                             </button>
                         </div>
@@ -395,9 +515,12 @@
                                     <i class="fa-solid fa-triangle-exclamation"></i> Lembre-se: Reavalie criticamente antes de usar!
                                 </span>
                             </div>
-                            <div class="ia-results-actions" style="display: flex; gap: 0.75rem; width: 100%; margin-bottom: 1.25rem; justify-content: center;">
-                                <button type="button" id="btn-copy-results" class="btn btn-secondary btn-small" title="Copiar diagnóstico" style="display: inline-flex; align-items: center; gap: 0.4rem; cursor: pointer; border-radius: 8px; font-size: 0.8rem; font-weight: 600; padding: 0.4rem 0.8rem;">
+                            <div class="ia-results-actions" style="display: flex; gap: 0.75rem; width: 100%; margin-bottom: 1.25rem; justify-content: center; flex-wrap: wrap;">
+                                <button type="button" id="btn-copy-results" class="btn btn-secondary btn-small" title="Copiar diagnóstico em texto bruto" style="display: inline-flex; align-items: center; gap: 0.4rem; cursor: pointer; border-radius: 8px; font-size: 0.8rem; font-weight: 600; padding: 0.4rem 0.8rem;">
                                     <i class="fa-solid fa-copy"></i> Copiar Resultados
+                                </button>
+                                <button type="button" id="btn-export-pdf" class="btn btn-primary btn-small" title="Exportar SF submetida, registro de auditoria e avaliação em PDF" style="display: inline-flex; align-items: center; gap: 0.4rem; cursor: pointer; border-radius: 8px; font-size: 0.8rem; font-weight: 600; padding: 0.4rem 0.85rem;">
+                                    <i class="fa-solid fa-file-pdf"></i> Exportar PDF
                                 </button>
                                 <button type="button" id="btn-clear-results" class="btn btn-secondary btn-small" title="Limpar diagnóstico" style="display: inline-flex; align-items: center; gap: 0.4rem; cursor: pointer; border-radius: 8px; font-size: 0.8rem; font-weight: 600; padding: 0.4rem 0.8rem;">
                                     <i class="fa-solid fa-xmark"></i> Limpar Resultados
@@ -510,60 +633,31 @@
                     </div>
                 </div>
             </section>
-
-            <!-- SECTION 4: ADMIN CONTROL -->
-            <section id="section-admin" class="content-section">
-                <div class="section-header">
-                    <div>
-                        <h1 class="section-title">Controle de Usuários</h1>
-                        <p class="section-desc">Aprove e gerencie o acesso de usuários ao Copiloto SFD.</p>
-                    </div>
-                </div>
-
-                <!-- Pending Users Card -->
-                <div class="glass-card mb-4">
-                    <h3 class="mb-4" style="font-family: var(--font-heading); display: flex; align-items: center; gap: 0.5rem; color: var(--text-primary);">
-                        <i class="fa-solid fa-users" style="color: var(--accent);"></i> Usuários Pendentes de Aprovação
-                    </h3>
-                    <div class="table-container">
-                        <table class="custom-table">
-                            <thead>
-                                <tr>
-                                    <th>E-mail do Usuário</th>
-                                    <th style="width: 200px; text-align: center;">Duração do Acesso</th>
-                                    <th style="width: 150px; text-align: center;">Ações</th>
-                                </tr>
-                            </thead>
-                            <tbody id="tbody-pending-users">
-                                <!-- Dynamic rows loaded via js -->
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-
-                <!-- Approved Users Card -->
-                <div class="glass-card">
-                    <h3 class="mb-4" style="font-family: var(--font-heading); display: flex; align-items: center; gap: 0.5rem; color: var(--text-primary);">
-                        <i class="fa-solid fa-user-check" style="color: var(--success);"></i> Usuários Aprovados
-                    </h3>
-                    <div class="table-container">
-                        <table class="custom-table">
-                            <thead>
-                                <tr>
-                                    <th>E-mail do Usuário</th>
-                                    <th style="width: 120px; text-align: center;">Privilégio</th>
-                                    <th style="width: 220px; text-align: center;">Validade do Acesso</th>
-                                    <th style="width: 150px; text-align: center;">Ações</th>
-                                </tr>
-                            </thead>
-                            <tbody id="tbody-approved-users">
-                                <!-- Dynamic rows loaded via js -->
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </section>
         </main>
+    </div>
+
+    <!-- Seed Create / Rename / Save Modal -->
+    <div id="seed-modal-overlay" class="modal-overlay" style="display: none;">
+        <div class="glass-card modal-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                <h3 id="seed-modal-title" style="font-family: var(--font-heading); font-size: 1.2rem; color: var(--text-primary);">Nova Semente</h3>
+                <button type="button" id="btn-close-seed-modal" class="btn-icon-close" title="Fechar">&times;</button>
+            </div>
+            <form id="form-seed-modal" style="display: flex; flex-direction: column; gap: 1rem;">
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label" for="seed-modal-name">Nome da Semente</label>
+                    <input type="text" id="seed-modal-name" class="form-input" placeholder="Ex: Estoques estratégicos de arroz no Japão" required maxlength="160">
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label" for="seed-modal-desc">Notas / Referência (Opcional)</label>
+                    <textarea id="seed-modal-desc" class="form-input" rows="3" placeholder="Fonte da notícia, observações ou contexto rápido..." style="resize: vertical;"></textarea>
+                </div>
+                <div style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 0.5rem;">
+                    <button type="button" class="btn btn-secondary btn-small" id="btn-cancel-seed-modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary btn-small" id="btn-submit-seed-modal">Criar Semente</button>
+                </div>
+            </form>
+        </div>
     </div>
 
     <!-- Embedded Classic Version (1.2.1) Overlay - Preserves Active Session -->

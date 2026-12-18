@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Copiloto SFD 2.0.1a — TEMA DE NATAL (Inspirado em VJ Futuros v2.1.1a)
+   Copiloto SFD 2.1.0 — TEMA DE NATAL (Inspirado em VJ Futuros v2.1.1a)
    Paleta: Verde Pinheiro, Vermelho Rubi, Dourado Champanhe & Céu Estrelado
    100% Estático — Zero loops de animação contínua / zero consumo em repouso
    ========================================================================== */
@@ -540,4 +540,73 @@ body.light-theme .floating-theme-option.active {
 
 body.light-theme .floating-theme-switcher .fa-holly-berry {
     color: var(--natal-crimson) !important;
+}
+
+
+/* Harmonização de Minhas Sementes e Semente Ativa no Tema de Natal */
+.active-project-bar.sidebar-project-card {
+    border-color: rgba(230, 193, 108, 0.30) !important;
+    border-left: 3px solid var(--natal-gold) !important;
+}
+
+body.light-theme .active-project-bar.sidebar-project-card {
+    border-color: rgba(181, 128, 32, 0.34) !important;
+    border-left: 3px solid var(--natal-crimson) !important;
+}
+
+.project-card {
+    border-color: var(--border-color) !important;
+}
+
+.project-card:hover,
+.project-card.is-active {
+    border-color: rgba(230, 193, 108, 0.58) !important;
+    box-shadow: 0 0 0 1px rgba(230, 193, 108, 0.45), var(--shadow-glass) !important;
+}
+
+body.light-theme .project-card:hover,
+body.light-theme .project-card.is-active {
+    border-color: rgba(163, 27, 43, 0.48) !important;
+    box-shadow: 0 0 0 1px rgba(163, 27, 43, 0.3), var(--shadow-glass) !important;
+}
+
+.seed-class-badge {
+    background: rgba(230, 193, 108, 0.14) !important;
+    color: var(--natal-gold-bright) !important;
+    border-color: rgba(230, 193, 108, 0.35) !important;
+}
+
+body.light-theme .seed-class-badge {
+    background: rgba(163, 27, 43, 0.09) !important;
+    color: var(--natal-crimson) !important;
+    border-color: rgba(163, 27, 43, 0.3) !important;
+}
+
+/* Slots vazios e cota de sementes no Tema de Natal */
+.seeds-quota-pill {
+    border-color: rgba(230, 193, 108, 0.36) !important;
+}
+
+.seed-slot-empty {
+    border-color: rgba(230, 193, 108, 0.28) !important;
+}
+
+.seed-slot-empty:hover {
+    border-color: var(--natal-gold) !important;
+    background: rgba(230, 193, 108, 0.10) !important;
+}
+
+.seed-slot-empty:hover .seed-slot-icon {
+    background: var(--natal-crimson) !important;
+    border-color: var(--natal-gold) !important;
+    color: #ffffff !important;
+}
+
+body.light-theme .seed-slot-empty {
+    border-color: rgba(181, 128, 32, 0.34) !important;
+}
+
+body.light-theme .seed-slot-empty:hover {
+    border-color: var(--natal-crimson) !important;
+    background: rgba(163, 27, 43, 0.06) !important;
 }

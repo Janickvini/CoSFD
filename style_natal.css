@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Copiloto SFD 2.1.0 — TEMA DE NATAL (Inspirado em VJ Futuros v2.1.1a)
+   Copiloto SFD 2.2.0 — TEMA DE NATAL (Inspirado em VJ Futuros v2.1.1a)
    Paleta: Verde Pinheiro, Vermelho Rubi, Dourado Champanhe & Céu Estrelado
    100% Estático — Zero loops de animação contínua / zero consumo em repouso
    ========================================================================== */
@@ -16,6 +16,7 @@
 
     --border-color: rgba(230, 193, 108, 0.28);
     --border-soft: rgba(230, 193, 108, 0.12);
+    --sidebar-divider: rgba(230, 193, 108, 0.36);
     --border-active: #e6c16c;
 
     --text-primary: #f7f3e8;
@@ -56,6 +57,7 @@ body.light-theme {
 
     --border-color: rgba(176, 128, 36, 0.30);
     --border-soft: rgba(20, 82, 54, 0.12);
+    --sidebar-divider: rgba(24, 92, 61, 0.28);
     --border-active: #a31b2b;
 
     --text-primary: #10281d;
@@ -186,7 +188,7 @@ body.light-theme .sidebar {
 }
 
 .brand-header {
-    border-bottom: 1px solid rgba(230, 193, 108, 0.22) !important;
+    border-bottom: 1px solid var(--sidebar-divider) !important;
 }
 
 .logo-icon {
@@ -223,47 +225,6 @@ body.light-theme .logo-sub {
     color: var(--natal-pine) !important;
 }
 
-/* Selo Boas Festas com Estrela de Belém + Ramo de Azevinho */
-.natal-badge {
-    display: inline-flex !important;
-    align-items: center;
-    justify-content: center;
-    gap: 7px;
-    width: fit-content;
-    padding: 4px 11px;
-    border-radius: 999px;
-    font-size: 0.68rem;
-    font-weight: 700;
-    letter-spacing: 0.6px;
-    text-transform: uppercase;
-    color: var(--natal-gold-bright);
-    background: linear-gradient(135deg, rgba(194, 37, 54, 0.24) 0%, rgba(27, 77, 55, 0.36) 100%);
-    border: 1px solid rgba(230, 193, 108, 0.48);
-    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(247, 222, 156, 0.18);
-}
-
-body.light-theme .natal-badge {
-    color: var(--natal-pine);
-    background: linear-gradient(135deg, rgba(248, 252, 249, 0.85) 0%, rgba(181, 128, 32, 0.12) 100%);
-    border: 1px solid rgba(181, 128, 32, 0.45);
-    box-shadow: 0 2px 8px rgba(16, 56, 38, 0.08);
-}
-
-.natal-badge-star {
-    color: var(--natal-gold-bright);
-    flex-shrink: 0;
-    filter: drop-shadow(0 0 4px rgba(230, 193, 108, 0.55));
-}
-
-body.light-theme .natal-badge-star {
-    color: var(--natal-gold);
-    filter: none;
-}
-
-.natal-badge-holly {
-    flex-shrink: 0;
-}
-
 /* Abas de navegação com detalhe rubi e borda dourada */
 .nav-item.active {
     background: linear-gradient(90deg, var(--natal-crimson-soft) 0%, rgba(230, 193, 108, 0.10) 100%) !important;
@@ -289,7 +250,7 @@ body.light-theme .nav-item.active i {
 .sidebar-footer {
     position: relative;
     padding-bottom: 10px;
-    border-top: 1px solid rgba(230, 193, 108, 0.20) !important;
+    border-top: none !important;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='46' viewBox='0 0 240 46' fill='none'%3E%3Cg fill='%23e6c16c' fill-opacity='0.09'%3E%3Cpolygon points='18,12 6,46 30,46'/%3E%3Cpolygon points='40,20 30,46 50,46'/%3E%3Cpolygon points='66,8 52,46 80,46'/%3E%3Cpolygon points='172,16 160,46 184,46'/%3E%3Cpolygon points='198,6 184,46 212,46'/%3E%3Cpolygon points='222,18 212,46 232,46'/%3E%3C/g%3E%3C/svg%3E");
     background-repeat: no-repeat;
     background-position: center bottom;
@@ -443,9 +404,51 @@ body.light-theme #btn-toggle-theme:hover {
     color: #ffffff !important;
 }
 
+/* Aviso de Responsabilidade — Alto Contraste no Tema de Natal (Escuro e Claro) */
 .disclaimer-banner {
-    background: var(--bg-subcard) !important;
-    border-color: rgba(230, 193, 108, 0.28) !important;
+    background: rgba(230, 193, 108, 0.14) !important;
+    border: 1px solid rgba(247, 222, 156, 0.55) !important;
+    border-left: 3px solid var(--natal-gold-bright) !important;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.22);
+}
+
+.disclaimer-banner .disclaimer-icon,
+.disclaimer-banner .disclaimer-title {
+    color: #fde68a !important;
+}
+
+.disclaimer-banner .disclaimer-content {
+    color: #f7f3e8 !important;
+}
+
+body.light-theme .disclaimer-banner {
+    background: rgba(255, 251, 238, 0.96) !important;
+    border: 1px solid rgba(180, 105, 14, 0.48) !important;
+    border-left: 3px solid #b45309 !important;
+    box-shadow: 0 2px 10px rgba(16, 56, 38, 0.08);
+}
+
+body.light-theme .disclaimer-banner .disclaimer-icon,
+body.light-theme .disclaimer-banner .disclaimer-title {
+    color: #92400e !important;
+}
+
+body.light-theme .disclaimer-banner .disclaimer-content {
+    color: #1c2b23 !important;
+}
+
+.seed-modal-hint {
+    background: rgba(230, 193, 108, 0.12) !important;
+    border-color: rgba(230, 193, 108, 0.35) !important;
+    border-left-color: var(--natal-gold-bright) !important;
+    color: #f7f3e8 !important;
+}
+
+body.light-theme .seed-modal-hint {
+    background: rgba(255, 251, 238, 0.92) !important;
+    border-color: rgba(181, 128, 32, 0.38) !important;
+    border-left-color: var(--natal-crimson) !important;
+    color: #10281d !important;
 }
 
 .model-guide-box {
@@ -609,4 +612,109 @@ body.light-theme .seed-slot-empty {
 body.light-theme .seed-slot-empty:hover {
     border-color: var(--natal-crimson) !important;
     background: rgba(163, 27, 43, 0.06) !important;
+}
+
+.project-card.is-pending-delete {
+    border-color: rgba(223, 91, 105, 0.68) !important;
+}
+
+body.light-theme .project-card.is-pending-delete {
+    border-color: rgba(163, 27, 43, 0.58) !important;
+}
+
+.seeds-inactivity-banner {
+    background: rgba(230, 193, 108, 0.12) !important;
+    border-color: rgba(230, 193, 108, 0.42) !important;
+    border-left-color: var(--natal-gold-bright) !important;
+    color: #f7f3e8 !important;
+}
+
+.seeds-inactivity-banner i {
+    color: var(--natal-gold-bright) !important;
+}
+
+body.light-theme .seeds-inactivity-banner {
+    background: rgba(255, 251, 238, 0.92) !important;
+    border-color: rgba(180, 105, 14, 0.42) !important;
+    border-left-color: #b45309 !important;
+    color: #1c2b23 !important;
+}
+
+body.light-theme .seeds-inactivity-banner i {
+    color: #92400e !important;
+}
+
+.ia-fallback-notice {
+    background: rgba(230, 193, 108, 0.12) !important;
+    border-color: rgba(230, 193, 108, 0.38) !important;
+    border-left-color: var(--natal-gold-bright) !important;
+    color: #f7f3e8 !important;
+}
+
+body.light-theme .ia-fallback-notice {
+    background: rgba(255, 251, 238, 0.94) !important;
+    border-color: rgba(181, 128, 32, 0.4) !important;
+    border-left-color: var(--natal-crimson) !important;
+    color: #10281d !important;
+}
+
+.toast-item {
+    background: rgba(13, 30, 22, 0.96) !important;
+    border-color: rgba(230, 193, 108, 0.35) !important;
+}
+
+body.light-theme .toast-item {
+    background: #f9fcf9 !important;
+    border-color: rgba(181, 128, 32, 0.38) !important;
+}
+
+.floating-feedback-btn {
+    background: linear-gradient(135deg, rgba(22, 46, 35, 0.96) 0%, rgba(13, 30, 22, 0.98) 100%) !important;
+    border-color: rgba(230, 193, 108, 0.50) !important;
+    color: #f7f3e8 !important;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.40) !important;
+}
+
+.floating-feedback-btn i {
+    color: var(--natal-gold-bright) !important;
+}
+
+.floating-feedback-btn:hover {
+    background: var(--natal-crimson) !important;
+    border-color: var(--natal-gold) !important;
+    color: #ffffff !important;
+}
+
+.floating-feedback-btn:hover i {
+    color: #ffffff !important;
+}
+
+body.light-theme .floating-feedback-btn {
+    background: #ffffff !important;
+    border-color: rgba(181, 128, 32, 0.55) !important;
+    color: #10281d !important;
+    box-shadow: 0 6px 18px rgba(16, 56, 38, 0.16) !important;
+}
+
+body.light-theme .floating-feedback-btn i {
+    color: var(--natal-crimson) !important;
+}
+
+body.light-theme .floating-feedback-btn:hover {
+    background: var(--natal-crimson) !important;
+    border-color: var(--natal-gold) !important;
+    color: #ffffff !important;
+}
+
+body.light-theme .floating-feedback-btn:hover i {
+    color: #ffffff !important;
+}
+
+.feedback-cat-btn.active {
+    background: linear-gradient(90deg, var(--natal-crimson-soft) 0%, rgba(230, 193, 108, 0.14) 100%) !important;
+    border-color: var(--natal-gold) !important;
+}
+
+body.light-theme .feedback-cat-btn.active {
+    border-color: var(--natal-crimson) !important;
 }

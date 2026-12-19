@@ -24,6 +24,133 @@ const btnAuthLogout = document.getElementById('btn-auth-logout');
 let lastResponseText = "";
 let lastEvaluationMeta = null;
 
+// ============================================================================
+// UI NOTIFICATIONS: TOASTS & REUSABLE CONFIRM MODAL (Replaces alert/confirm)
+// ============================================================================
+function showToast(message, type = 'info', duration = 4200) {
+    const container = document.getElementById('toast-container');
+    if (!container) {
+        console.log(`[${type.toUpperCase()}]`, message);
+        return;
+    }
+
+    const iconMap = {
+        success: 'fa-solid fa-circle-check',
+        error: 'fa-solid fa-circle-xmark',
+        warning: 'fa-solid fa-triangle-exclamation',
+        info: 'fa-solid fa-circle-info'
+    };
+    const toast = document.createElement('div');
+    toast.className = `toast-item toast-${type}`;
+
+    const iconEl = document.createElement('i');
+    iconEl.className = `toast-icon ${iconMap[type] || iconMap.info}`;
+
+    const bodyEl = document.createElement('div');
+    bodyEl.className = 'toast-body';
+    bodyEl.textContent = String(message || '');
+
+    const closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'toast-close';
+    closeBtn.setAttribute('aria-label', 'Fechar notificação');
+    closeBtn.innerHTML = '&times;';
+
+    let dismissed = false;
+    const dismiss = () => {
+        if (dismissed) return;
+        dismissed = true;
+        toast.classList.add('toast-leaving');
+        setTimeout(() => toast.remove(), 200);
+    };
+
+    closeBtn.addEventListener('click', dismiss);
+    toast.appendChild(iconEl);
+    toast.appendChild(bodyEl);
+    toast.appendChild(closeBtn);
+    container.appendChild(toast);
+
+    if (duration > 0) {
+        setTimeout(dismiss, duration);
+    }
+}
+
+let confirmModalResolver = null;
+
+function showConfirmModal({
+    title = 'Confirmar ação',
+    message = '',
+    confirmText = 'Confirmar',
+    cancelText = 'Cancelar',
+    variant = 'primary' // 'primary' | 'danger' | 'warning'
+} = {}) {
+    const overlay = document.getElementById('confirm-modal-overlay');
+    const titleEl = document.getElementById('confirm-modal-title');
+    const msgEl = document.getElementById('confirm-modal-message');
+    const okBtn = document.getElementById('btn-confirm-ok');
+    const cancelBtn = document.getElementById('btn-confirm-cancel');
+    const closeBtn = document.getElementById('btn-close-confirm-modal');
+    const iconWrap = document.getElementById('confirm-modal-icon-wrap');
+    const iconEl = document.getElementById('confirm-modal-icon');
+
+    if (!overlay || !okBtn || !cancelBtn) {
+        return Promise.resolve(false);
+    }
+
+    if (confirmModalResolver) {
+        confirmModalResolver(false);
+        confirmModalResolver = null;
+    }
+
+    if (titleEl) titleEl.textContent = title;
+    if (msgEl) msgEl.textContent = message;
+    okBtn.textContent = confirmText;
+    cancelBtn.textContent = cancelText;
+
+    okBtn.className = variant === 'danger'
+        ? 'btn btn-danger btn-small'
+        : 'btn btn-primary btn-small';
+
+    if (iconWrap && iconEl) {
+        iconWrap.className = 'confirm-modal-icon-wrap' +
+            (variant === 'danger' ? ' is-danger' : variant === 'warning' ? ' is-warning' : '');
+        iconEl.className = variant === 'danger'
+            ? 'fa-solid fa-trash-can'
+            : variant === 'warning'
+                ? 'fa-solid fa-triangle-exclamation'
+                : 'fa-solid fa-circle-question';
+    }
+
+    overlay.style.display = 'flex';
+    setTimeout(() => okBtn.focus(), 30);
+
+    return new Promise((resolve) => {
+        confirmModalResolver = resolve;
+
+        const finish = (result) => {
+            overlay.style.display = 'none';
+            okBtn.removeEventListener('click', onOk);
+            cancelBtn.removeEventListener('click', onCancel);
+            if (closeBtn) closeBtn.removeEventListener('click', onCancel);
+            overlay.removeEventListener('click', onBackdrop);
+            document.removeEventListener('keydown', onKeydown);
+            confirmModalResolver = null;
+            resolve(result);
+        };
+
+        const onOk = () => finish(true);
+        const onCancel = () => finish(false);
+        const onBackdrop = (e) => { if (e.target === overlay) finish(false); };
+        const onKeydown = (e) => { if (e.key === 'Escape') finish(false); };
+
+        okBtn.addEventListener('click', onOk);
+        cancelBtn.addEventListener('click', onCancel);
+        if (closeBtn) closeBtn.addEventListener('click', onCancel);
+        overlay.addEventListener('click', onBackdrop);
+        document.addEventListener('keydown', onKeydown);
+    });
+}
+
 const linkGoToRegister = document.getElementById('link-go-to-register');
 const linkGoToLogin = document.getElementById('link-go-to-login');
 const linkGoToForgot = document.getElementById('link-go-to-forgot');
@@ -187,7 +314,7 @@ if (formLogin) {
         btnSubmit.textContent = "Entrar";
 
         if (error) {
-            alert("Erro de login: " + error.message);
+            showToast("Erro de login: " + error.message, "error", 5500);
         } else {
             currentUser = data.user;
             await fetchProfileAndSetupUI(data.user);
@@ -211,9 +338,9 @@ if (formRegister) {
         btnSubmit.textContent = "Solicitar Cadastro";
 
         if (error) {
-            alert("Erro ao cadastrar: " + error.message);
+            showToast("Erro ao cadastrar: " + error.message, "error", 5500);
         } else {
-            alert("Solicitação de cadastro realizada! O administrador precisa aprovar o seu acesso ao Copiloto SFD antes de você poder entrar.");
+            showToast("Solicitação de cadastro realizada! O administrador precisa aprovar o seu acesso ao Copiloto SFD antes de você poder entrar.", "success", 7000);
             showAuthForm("login");
         }
     });
@@ -235,9 +362,9 @@ if (formForgot) {
         btnSubmit.textContent = "Enviar Link de Recuperação";
 
         if (error) {
-            alert("Erro ao solicitar redefinição: " + error.message);
+            showToast("Erro ao solicitar redefinição: " + error.message, "error", 5500);
         } else {
-            alert("As instruções de redefinição de senha foram enviadas para o seu e-mail com sucesso! Verifique sua caixa de entrada e spam.");
+            showToast("As instruções de redefinição de senha foram enviadas para o seu e-mail! Verifique sua caixa de entrada e spam.", "success", 6500);
             showAuthForm("login");
         }
     });
@@ -257,9 +384,9 @@ if (formUpdatePassword) {
         btnSubmit.textContent = "Salvar Nova Senha";
 
         if (error) {
-            alert("Erro ao redefinir senha: " + error.message);
+            showToast("Erro ao redefinir senha: " + error.message, "error", 5500);
         } else {
-            alert("Senha redefinida com sucesso! Você já pode entrar com sua nova senha.");
+            showToast("Senha redefinida com sucesso! Você já pode entrar com sua nova senha.", "success", 5500);
             window.location.hash = "";
             showAuthForm("login");
         }
@@ -277,7 +404,14 @@ if (btnAuthLogout) {
 
 if (btnLogout) {
     btnLogout.addEventListener("click", async () => {
-        if (confirm("Deseja sair da sua conta?")) {
+        const confirmed = await showConfirmModal({
+            title: "Sair da conta",
+            message: "Deseja realmente sair da sua conta?",
+            confirmText: "Sair",
+            cancelText: "Cancelar",
+            variant: "danger"
+        });
+        if (confirmed) {
             await supabaseClient.auth.signOut();
             currentUser = null;
             currentUserProfile = null;
@@ -314,7 +448,7 @@ const descricaoInput = document.getElementById('descricao-input');
 const impactosInput = document.getElementById('impactos-input');
 const classificacaoSelect = document.getElementById('classificacao-select');
 const btnClearFields = document.getElementById('btn-clear-fields');
-const liteModeToggle = document.getElementById('lite-mode-toggle');
+const iaFallbackNotice = document.getElementById('ia-fallback-notice');
 
 const tituloWordCount = document.getElementById('titulo-word-count');
 const descricaoWordCount = document.getElementById('descricao-word-count');
@@ -396,25 +530,18 @@ Para ser aprovada, a matéria deve:
 *   [Ponto 1 de ação clara para correção]
 *   [Ponto 2 de ação clara para correção]"`;
 
-// Settings persistence
+// Settings persistence (context is always limited / Lite in v2.2.0)
 let geminiApiKey = localStorage.getItem('gemini_api_key') || '';
 let geminiModel = localStorage.getItem('gemini_model') || 'gemini-2.5-flash';
-let geminiLiteMode = localStorage.getItem('gemini_lite_mode') !== 'false'; // Default is true (Lite)
+const geminiLiteMode = true;
 
 if (geminiApiKey) {
     apiKeyInput.value = geminiApiKey;
     modelSelect.value = geminiModel;
-    liteModeToggle.checked = geminiLiteMode;
     updateIaState(true);
 } else {
-    liteModeToggle.checked = geminiLiteMode;
     updateIaState(false);
 }
-
-// Persist choice immediately when toggle changes
-liteModeToggle.addEventListener('change', () => {
-    localStorage.setItem('gemini_lite_mode', liteModeToggle.checked);
-});
 
 // Reconstructed chat history representing the actual conversation context
 let originalChatHistory = [];
@@ -550,7 +677,7 @@ btnSaveKey.addEventListener('click', async () => {
             geminiApiKey = '';
             updateIaState(false);
             showApiKeyFeedback(`Chave inválida: ${validation.message}`, true);
-            alert(`Chave de API inválida! Não foi possível conectar ao Gemini.\n\nDetalhe: ${validation.message}\n\nVerifique se copiou a chave corretamente no Google AI Studio e tente novamente.`);
+            showToast(`Chave de API inválida: ${validation.message}`, 'error', 6500);
             return;
         }
 
@@ -560,12 +687,12 @@ btnSaveKey.addEventListener('click', async () => {
         geminiModel = model;
         updateIaState(true);
         showApiKeyFeedback('Chave de API validada e conectada com sucesso!', false);
-        alert('Chave de API validada e salva com sucesso!');
+        showToast('Chave de API validada e salva com sucesso!', 'success');
     } else {
         localStorage.removeItem('gemini_api_key');
         geminiApiKey = '';
         showApiKeyFeedback('');
-        alert('Chave removida.');
+        showToast('Chave API removida.', 'info');
         updateIaState(false);
     }
 });
@@ -605,26 +732,29 @@ function updateIaState(hasKey) {
         setApiStatusBadges(true);
     } else {
         iaStateNoKey.classList.add('active');
-        btnAvaliarIa.disabled = true;
+        btnAvaliarIa.disabled = false;
         if (draftNoKeyCard) draftNoKeyCard.style.display = 'flex';
         setApiStatusBadges(false);
     }
 }
 
-// Textarea input event listeners for real-time word counting & dirty state
+// Textarea input event listeners for real-time word counting, error clearing & dirty state
 tituloInput.addEventListener('input', () => {
+    tituloInput.classList.remove('input-error');
     const count = getWordCount(tituloInput.value);
     tituloWordCount.textContent = `${count} ${count === 1 ? 'palavra' : 'palavras'}`;
     if (typeof markSeedDirty === 'function') markSeedDirty();
 });
 
 descricaoInput.addEventListener('input', () => {
+    descricaoInput.classList.remove('input-error');
     const count = getWordCount(descricaoInput.value);
     descricaoWordCount.textContent = `${count} ${count === 1 ? 'palavra' : 'palavras'}`;
     if (typeof markSeedDirty === 'function') markSeedDirty();
 });
 
 impactosInput.addEventListener('input', () => {
+    impactosInput.classList.remove('input-error');
     const count = getWordCount(impactosInput.value);
     impactosWordCount.textContent = `${count} ${count === 1 ? 'palavra' : 'palavras'}`;
     if (typeof markSeedDirty === 'function') markSeedDirty();
@@ -632,35 +762,122 @@ impactosInput.addEventListener('input', () => {
 
 if (classificacaoSelect) {
     classificacaoSelect.addEventListener('change', () => {
+        classificacaoSelect.classList.remove('input-error');
         if (typeof markSeedDirty === 'function') markSeedDirty();
     });
 }
 
-// Trigger evaluation connecting to Gemini passing the exact conversation history clone
-btnAvaliarIa.addEventListener('click', async () => {
+function validateRequiredDraftFields() {
+    const fields = [
+        { el: tituloInput, val: tituloInput ? tituloInput.value.trim() : '', label: 'Título' },
+        { el: descricaoInput, val: descricaoInput ? descricaoInput.value.trim() : '', label: 'Parágrafo Descritivo' },
+        { el: impactosInput, val: impactosInput ? impactosInput.value.trim() : '', label: 'Impactos em Defesa' },
+        { el: classificacaoSelect, val: classificacaoSelect ? classificacaoSelect.value : '', label: 'Classificação' }
+    ];
+
+    const missing = [];
+    fields.forEach(f => {
+        if (!f.val) {
+            if (f.el) f.el.classList.add('input-error');
+            missing.push(f);
+        } else if (f.el) {
+            f.el.classList.remove('input-error');
+        }
+    });
+
+    if (missing.length > 0) {
+        const firstEl = missing[0].el;
+        if (firstEl) {
+            firstEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            firstEl.focus();
+        }
+        const names = missing.map(m => m.label).join(', ');
+        showToast(`Preencha os campos obrigatórios: ${names}.`, 'warning', 4500);
+        return false;
+    }
+    return true;
+}
+
+const FALLBACK_GEMINI_MODEL = 'gemini-3.6-flash';
+
+function isModelUnavailableError(msg) {
+    return /no longer available|not found|not supported|deprecated/i.test(String(msg || ''));
+}
+
+function getModelLabelById(modelId) {
+    if (modelSelect) {
+        const opt = Array.from(modelSelect.options).find(o => o.value === modelId);
+        if (opt) return opt.text;
+    }
+    return modelId;
+}
+
+async function callGeminiGenerateContent(modelId, requestContents, generationConfig) {
+    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent?key=${geminiApiKey}`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+            contents: requestContents,
+            systemInstruction: {
+                parts: [
+                    {
+                        text: CLONE_SYSTEM_INSTRUCTION
+                    }
+                ]
+            },
+            generationConfig
+        })
+    });
+
+    if (!response.ok) {
+        let errMessage = `HTTP ${response.status}`;
+        try {
+            const errData = await response.json();
+            if (errData?.error?.message) errMessage = errData.error.message;
+        } catch (_) {}
+        const err = new Error(errMessage);
+        err.status = response.status;
+        throw err;
+    }
+
+    const data = await response.json();
+    const responseText = data.candidates?.[0]?.content?.parts?.[0]?.text;
+    if (!responseText) {
+        throw new Error('A API retornou uma resposta vazia.');
+    }
+    return responseText;
+}
+
+// Trigger evaluation connecting to Gemini passing the limited conversation history clone
+async function runIaEvaluation() {
+    if (!validateRequiredDraftFields()) return;
+
     const titleVal = tituloInput.value.trim();
     const descVal = descricaoInput.value.trim();
     const impVal = impactosInput.value.trim();
     const classVal = classificacaoSelect.value;
     const classText = classificacaoSelect.options[classificacaoSelect.selectedIndex] ? classificacaoSelect.options[classificacaoSelect.selectedIndex].text : classVal;
-    
-    if (!titleVal || !descVal || !impVal || !classVal) {
-        alert('Por favor, preencha o Título, Parágrafo Descritivo, Impactos em Defesa e selecione a Classificação.');
-        return;
-    }
 
     // Clear previous results
     iaOutputContainer.innerHTML = '';
+    if (iaFallbackNotice) {
+        iaFallbackNotice.style.display = 'none';
+        iaFallbackNotice.innerHTML = '';
+    }
     lastResponseText = '';
     lastEvaluationMeta = null;
 
+    // Auto-save the submitted draft to the active SFD before calling Gemini
+    if (currentSeed && typeof autoSaveCurrentSeedQuietly === 'function') {
+        await autoSaveCurrentSeedQuietly();
+    }
+
     const requestStartedMs = Date.now();
     const submittedAtIso = new Date(requestStartedMs).toISOString();
-    const selectedModel = modelSelect.value;
-    const selectedModelLabel = modelSelect.options[modelSelect.selectedIndex]
-        ? modelSelect.options[modelSelect.selectedIndex].text
-        : selectedModel;
-    const isLiteMode = Boolean(liteModeToggle && liteModeToggle.checked);
+    let activeModel = modelSelect.value;
+    let activeModelLabel = getModelLabelById(activeModel);
     const generationConfig = {
         temperature: 1.0,
         topP: 0.95,
@@ -693,108 +910,111 @@ btnAvaliarIa.addEventListener('click', async () => {
 ### SOLICITAÇÃO:
 Avalie este rascunho de Semente de Futuro seguindo o tom, rigor e os critérios metodológicos demonstrados no histórico da nossa conversa. Aponte erros e direções de aprimoramento. Lembre-se: sob NENHUMA hipótese reescreva o texto ou forneça parágrafos prontos.`;
 
-    // Restore conversation history (Full or Lite depending on UI toggle)
+    // Always use limited context (~100,000 tokens / ~400,000 chars)
     let requestContents = [];
     if (originalChatHistory && originalChatHistory.length > 0) {
-        if (isLiteMode) {
-            // Send history dynamically limited to ~100,000 tokens (approx. 400,000 characters)
-            let totalChars = 0;
-            const maxChars = 400000; // ~100,000 tokens safety threshold
-            
-            for (let i = originalChatHistory.length - 1; i >= 0; i--) {
-                const msg = originalChatHistory[i];
-                const text = msg.parts?.[0]?.text || "";
-                totalChars += text.length;
-                if (totalChars > maxChars) {
-                    break;
-                }
-                requestContents.unshift(msg);
+        let totalChars = 0;
+        const maxChars = 400000; // ~100,000 tokens safety threshold
+        
+        for (let i = originalChatHistory.length - 1; i >= 0; i--) {
+            const msg = originalChatHistory[i];
+            const text = msg.parts?.[0]?.text || "";
+            totalChars += text.length;
+            if (totalChars > maxChars) {
+                break;
             }
-            console.log(`Modo Lite ativado: enviando histórico limitado de ${requestContents.length} mensagens.`);
-        } else {
-            requestContents = [...originalChatHistory];
-            console.log(`Modo Completo (Full) ativado: enviando histórico completo de ${requestContents.length} mensagens.`);
+            requestContents.unshift(msg);
         }
+        console.log(`Contexto limitado ativo: enviando histórico de ${requestContents.length} mensagens.`);
     }
     const historyMessagesSent = requestContents.length;
     
-    // Append the new request at the end of the full history
+    // Append the new request at the end of the limited history
     requestContents.push({
         role: 'user',
         parts: [{ text: userPrompt }]
     });
 
-    const evaluationSnapshot = {
-        titulo: titleVal,
-        descricao: descVal,
-        impactos: impVal,
-        classificacao: classVal,
-        classificacaoTexto: classText,
-        palavras: {
-            titulo: getWordCount(titleVal),
-            descricao: getWordCount(descVal),
-            impactos: getWordCount(impVal)
-        },
-        submittedAt: submittedAtIso,
-        receivedAt: null,
-        durationMs: null,
-        model: selectedModel,
-        modelLabel: selectedModelLabel,
-        liteMode: isLiteMode,
-        historyMessagesSent,
-        generationConfig,
-        appVersion: '2.1.0',
-        userEmail: currentUser ? currentUser.email : 'Não identificado',
-        seedId: currentSeed ? currentSeed.id : null,
-        seedName: currentSeed ? currentSeed.name : null,
-        integrityHash: null
-    };
+    let fallbackFromModel = null;
 
     try {
-        const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${selectedModel}:generateContent?key=${geminiApiKey}`, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
+        let responseText;
+        try {
+            responseText = await callGeminiGenerateContent(activeModel, requestContents, generationConfig);
+        } catch (primaryErr) {
+            // Auto-fallback to Gemini 3.6 Flash when the selected model is no longer available to the user
+            if (activeModel !== FALLBACK_GEMINI_MODEL && isModelUnavailableError(primaryErr.message)) {
+                console.warn(`Modelo ${activeModel} indisponível (${primaryErr.message}). Alternando automaticamente para ${FALLBACK_GEMINI_MODEL}.`);
+                fallbackFromModel = activeModel;
+                activeModel = FALLBACK_GEMINI_MODEL;
+                activeModelLabel = getModelLabelById(activeModel);
+
+                responseText = await callGeminiGenerateContent(activeModel, requestContents, generationConfig);
+
+                // Persist the working fallback model automatically for future evaluations
+                if (modelSelect) modelSelect.value = FALLBACK_GEMINI_MODEL;
+                geminiModel = FALLBACK_GEMINI_MODEL;
+                localStorage.setItem('gemini_model', FALLBACK_GEMINI_MODEL);
+            } else {
+                throw primaryErr;
+            }
+        }
+
+        const evaluationSnapshot = {
+            titulo: titleVal,
+            descricao: descVal,
+            impactos: impVal,
+            classificacao: classVal,
+            classificacaoTexto: classText,
+            palavras: {
+                titulo: getWordCount(titleVal),
+                descricao: getWordCount(descVal),
+                impactos: getWordCount(impVal)
             },
-            body: JSON.stringify({
-                contents: requestContents,
-                systemInstruction: {
-                    parts: [
-                        {
-                            text: CLONE_SYSTEM_INSTRUCTION
-                        }
-                    ]
-                },
-                generationConfig
-            })
-        });
-        
-        if (!response.ok) {
-            const errData = await response.json();
-            throw new Error(errData.error?.message || `HTTP ${response.status}`);
-        }
-        
-        const data = await response.json();
-        const responseText = data.candidates?.[0]?.content?.parts?.[0]?.text;
-        
-        if (!responseText) {
-            throw new Error('A API retornou uma resposta vazia.');
-        }
-        
+            submittedAt: submittedAtIso,
+            receivedAt: new Date().toISOString(),
+            durationMs: Date.now() - requestStartedMs,
+            model: activeModel,
+            modelLabel: activeModelLabel,
+            fallbackFrom: fallbackFromModel,
+            liteMode: true,
+            historyMessagesSent,
+            generationConfig,
+            appVersion: '2.2.0',
+            userEmail: currentUser ? currentUser.email : 'Não identificado',
+            seedId: currentSeed ? currentSeed.id : null,
+            seedName: currentSeed ? currentSeed.name : null,
+            integrityHash: null
+        };
+        evaluationSnapshot.integrityHash = await computeEvaluationAuditHash(evaluationSnapshot, responseText);
+
         // Save the raw response text and full evaluation audit snapshot
         lastResponseText = responseText;
-        evaluationSnapshot.receivedAt = new Date().toISOString();
-        evaluationSnapshot.durationMs = Date.now() - requestStartedMs;
-        evaluationSnapshot.integrityHash = await computeEvaluationAuditHash(evaluationSnapshot, responseText);
         lastEvaluationMeta = evaluationSnapshot;
         
         // Render markdown
         iaOutputContainer.innerHTML = marked.parse(responseText);
+
+        // Inform user politely if automatic fallback happened
+        if (fallbackFromModel) {
+            if (iaFallbackNotice) {
+                iaFallbackNotice.innerHTML = `<i class="fa-solid fa-circle-info"></i><span>O modelo <strong>${escapeSeedHtml(getModelLabelById(fallbackFromModel))}</strong> não está disponível para sua conta Google. A avaliação foi realizada automaticamente com o <strong>Gemini 3.6 Flash</strong> (salvo como seu modelo padrão).</span>`;
+                iaFallbackNotice.style.display = 'flex';
+            }
+            showToast('Modelo indisponível na sua conta — avaliação feita automaticamente com o Gemini 3.6 Flash.', 'info', 6000);
+        }
         
         // Display results
         iaStateLoading.classList.remove('active');
         iaStateResults.classList.add('active');
-        if (typeof markSeedDirty === 'function') markSeedDirty();
+
+        // Auto-save diagnosis and audit metadata to the active SFD
+        if (currentSeed && typeof autoSaveCurrentSeedQuietly === 'function') {
+            const savedOk = await autoSaveCurrentSeedQuietly();
+            if (!savedOk && typeof markSeedDirty === 'function') markSeedDirty();
+        } else if (typeof markSeedDirty === 'function') {
+            markSeedDirty();
+        }
         
     } catch (error) {
         console.error('Gemini API Error:', error);
@@ -804,6 +1024,65 @@ Avalie este rascunho de Semente de Futuro seguindo o tom, rigor e os critérios 
         lastResponseText = '';
         lastEvaluationMeta = null;
     }
+}
+
+const apiKeyRequiredModalOverlay = document.getElementById('apikey-required-modal-overlay');
+const btnCloseApiKeyModal = document.getElementById('btn-close-apikey-modal');
+const btnModalGoToApiSettings = document.getElementById('btn-modal-go-to-api-settings');
+
+function openApiKeyRequiredModal() {
+    if (apiKeyRequiredModalOverlay) {
+        apiKeyRequiredModalOverlay.style.display = 'flex';
+    }
+}
+
+function closeApiKeyRequiredModal() {
+    if (apiKeyRequiredModalOverlay) {
+        apiKeyRequiredModalOverlay.style.display = 'none';
+    }
+}
+
+if (btnCloseApiKeyModal) {
+    btnCloseApiKeyModal.addEventListener('click', closeApiKeyRequiredModal);
+}
+if (apiKeyRequiredModalOverlay) {
+    apiKeyRequiredModalOverlay.addEventListener('click', (e) => {
+        if (e.target === apiKeyRequiredModalOverlay) closeApiKeyRequiredModal();
+    });
+}
+if (btnModalGoToApiSettings) {
+    btnModalGoToApiSettings.addEventListener('click', () => {
+        closeApiKeyRequiredModal();
+        const settingsNavItem = document.getElementById('nav-item-settings');
+        if (settingsNavItem) settingsNavItem.click();
+        if (apiKeyInput) setTimeout(() => apiKeyInput.focus(), 100);
+    });
+}
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && apiKeyRequiredModalOverlay && apiKeyRequiredModalOverlay.style.display === 'flex') {
+        closeApiKeyRequiredModal();
+    }
+});
+
+btnAvaliarIa.addEventListener('click', async () => {
+    // Keep button active and prompt clearly when API key is not configured
+    if (!geminiApiKey) {
+        openApiKeyRequiredModal();
+        return;
+    }
+
+    if (!validateRequiredDraftFields()) {
+        return;
+    }
+
+    // Option 2B: Require an active SFD before evaluating
+    // Supports creating the 6th temporary slot (oldest SFD marked for 24h auto-deletion)
+    if (!currentSeed) {
+        openSeedModal('save_and_evaluate');
+        return;
+    }
+
+    await runIaEvaluation();
 });
 
 if (btnClearFields) {
@@ -857,7 +1136,7 @@ if (btnCopyResults) {
             }, 2000);
         }).catch(err => {
             console.error('Erro ao copiar:', err);
-            alert('Não foi possível copiar os resultados automaticamente.');
+            showToast('Não foi possível copiar os resultados automaticamente.', 'error');
         });
     });
 }
@@ -877,7 +1156,7 @@ if (btnClearResults) {
 }
 
 // ============================================================================
-// EXPORTAÇÃO DE RELATÓRIO DE DIAGNÓSTICO EM PDF (jsPDF — VETORIAL) — v2.1.0
+// EXPORTAÇÃO DE RELATÓRIO DE DIAGNÓSTICO EM PDF (jsPDF — VETORIAL) — v2.2.0
 // ============================================================================
 function sanitizePdfText(str) {
     if (!str) return '';
@@ -921,7 +1200,7 @@ function formatPdfDateTime(isoStr) {
 
 async function computeEvaluationAuditHash(meta, responseText) {
     const payload = JSON.stringify({
-        v: meta.appVersion || '2.1.0',
+        v: meta.appVersion || '2.2.0',
         u: meta.userEmail || '',
         t: meta.titulo || '',
         c: meta.classificacao || '',
@@ -1009,12 +1288,12 @@ function parseInlineMarkdownRuns(line) {
 
 async function exportDiagnosticsToPdf() {
     if (!lastResponseText && (!iaOutputContainer || !iaOutputContainer.innerText.trim())) {
-        alert('Não há diagnóstico disponível para exportar.');
+        showToast('Não há diagnóstico disponível para exportar.', 'warning');
         return;
     }
 
     if (!window.jspdf || !window.jspdf.jsPDF) {
-        alert('A biblioteca de geração de PDF não pôde ser carregada. Verifique sua conexão com a internet e recarregue a página.');
+        showToast('A biblioteca de geração de PDF não pôde ser carregada. Verifique sua conexão e recarregue a página.', 'error', 6000);
         return;
     }
 
@@ -1052,10 +1331,10 @@ async function exportDiagnosticsToPdf() {
             modelLabel: (modelSelect && modelSelect.options[modelSelect.selectedIndex])
                 ? modelSelect.options[modelSelect.selectedIndex].text
                 : geminiModel,
-            liteMode: Boolean(liteModeToggle && liteModeToggle.checked),
+            liteMode: true,
             historyMessagesSent: null,
             generationConfig: { temperature: 1.0, topP: 0.95, maxOutputTokens: 4096 },
-            appVersion: '2.1.0',
+            appVersion: '2.2.0',
             userEmail: currentUser ? currentUser.email : 'Não identificado',
             seedId: currentSeed ? currentSeed.id : null,
             seedName: currentSeed ? currentSeed.name : null,
@@ -1211,7 +1490,7 @@ async function exportDiagnosticsToPdf() {
     doc.text('Semente de Futuro (SF)  |  Registro de Submissão, Auditoria Técnica e Parecer de IA', marginL + 5, y + 14.5);
 
     // Version pill on right side of banner
-    const versionBadgeText = `v. ${sfSnapshot.appVersion || '2.1.0'}`;
+    const versionBadgeText = `v. ${sfSnapshot.appVersion || '2.2.0'}`;
     doc.setFillColor(79, 70, 229);
     doc.roundedRect(pageW - marginR - 22, y + 4.8, 17.5, 6.2, 1.5, 1.5, 'F');
     doc.setFont('helvetica', 'bold');
@@ -1502,9 +1781,7 @@ async function exportDiagnosticsToPdf() {
     const seedRefDisplay = currentSeed
         ? currentSeed.name
         : (sfSnapshot.seedName || 'Rascunho sem semente salva');
-    const contextModeDisplay = sfSnapshot.liteMode
-        ? `Modo Lite (parcial${sfSnapshot.historyMessagesSent != null ? `, ${sfSnapshot.historyMessagesSent} msgs` : ''})`
-        : `Modo Completo (integral${sfSnapshot.historyMessagesSent != null ? `, ${sfSnapshot.historyMessagesSent} msgs` : ''})`;
+    const contextModeDisplay = `Limitado / Lite${sfSnapshot.historyMessagesSent != null ? ` (${sfSnapshot.historyMessagesSent} msgs)` : ''}`;
     const paramsCfg = sfSnapshot.generationConfig || { temperature: 1.0, topP: 0.95, maxOutputTokens: 4096 };
     const paramsDisplay = `temp=${paramsCfg.temperature} | topP=${paramsCfg.topP} | maxTokens=${paramsCfg.maxOutputTokens}`;
     const wordSummaryDisplay = `TI: ${sfSnapshot.palavras?.titulo ?? getWordCount(sfSnapshot.titulo)} pal. | PD: ${sfSnapshot.palavras?.descricao ?? getWordCount(sfSnapshot.descricao)} pal. | ID: ${sfSnapshot.palavras?.impactos ?? getWordCount(sfSnapshot.impactos)} pal.`;
@@ -1528,7 +1805,7 @@ async function exportDiagnosticsToPdf() {
         ],
         [
             { label: 'CONTAGEM DE PALAVRAS (SF ENVIADA)', value: wordSummaryDisplay },
-            { label: 'PARÂMETROS DE GERAÇÃO / VERSÃO', value: `${paramsDisplay}  |  CoSFD v${sfSnapshot.appVersion || '2.1.0'}` }
+            { label: 'PARÂMETROS DE GERAÇÃO / VERSÃO', value: `${paramsDisplay}  |  CoSFD v${sfSnapshot.appVersion || '2.2.0'}` }
         ]
     ];
 
@@ -1604,7 +1881,7 @@ async function exportDiagnosticsToPdf() {
             doc.setFont('helvetica', 'normal');
             doc.setFontSize(7.4);
             doc.setTextColor(...COLORS.muted);
-            doc.text('Copiloto SFD v2.1.0  |  Relatório de Avaliação Metodológica', marginL, 11.5);
+            doc.text(`Copiloto SFD v${sfSnapshot.appVersion || '2.2.0'}  |  Relatório de Avaliação Metodológica`, marginL, 11.5);
             doc.text(`ID: ${auditHashShort}`, pageW - marginR, 11.5, { align: 'right' });
             doc.setDrawColor(...COLORS.border);
             doc.setLineWidth(0.22);
@@ -1619,7 +1896,7 @@ async function exportDiagnosticsToPdf() {
         doc.setFontSize(7.4);
         doc.setTextColor(...COLORS.muted);
         doc.text(
-            sanitizePdfText(`© 2026 VJ Futuros  |  Copiloto SFD v${sfSnapshot.appVersion || '2.1.0'}  |  Exportado em ${shortExportDate}  |  ID: ${auditHashShort}`),
+            sanitizePdfText(`© 2026 VJ Futuros  |  Copiloto SFD v${sfSnapshot.appVersion || '2.2.0'}  |  Exportado em ${shortExportDate}  |  ID: ${auditHashShort}`),
             marginL,
             pageH - 8.5
         );
@@ -1649,7 +1926,7 @@ if (btnExportPdf) {
             }, 2000);
         } catch (err) {
             console.error('Erro ao exportar PDF:', err);
-            alert('Não foi possível gerar o PDF: ' + (err?.message || 'erro desconhecido.'));
+            showToast('Não foi possível gerar o PDF: ' + (err?.message || 'erro desconhecido.'), 'error', 5500);
             btnExportPdf.innerHTML = originalHTML;
             btnExportPdf.disabled = false;
         }
@@ -1721,7 +1998,7 @@ function getSharedSettingsPayload() {
     return {
         apiKey: geminiApiKey,
         model: modelSelect ? modelSelect.value : geminiModel,
-        liteMode: liteModeToggle ? liteModeToggle.checked : geminiLiteMode,
+        liteMode: true,
         theme: document.body.classList.contains("light-theme") ? "light" : "dark",
         chatHistory: originalChatHistory
     };
@@ -1746,12 +2023,6 @@ function applySyncedSettingsToV2(payload) {
         geminiModel = payload.model;
         if (modelSelect) modelSelect.value = geminiModel;
         localStorage.setItem("gemini_model", geminiModel);
-    }
-
-    if (typeof payload.liteMode === "boolean") {
-        geminiLiteMode = payload.liteMode;
-        if (liteModeToggle) liteModeToggle.checked = geminiLiteMode;
-        localStorage.setItem("gemini_lite_mode", geminiLiteMode);
     }
 
     if (payload.theme === "light" || payload.theme === "dark") {
@@ -1865,7 +2136,7 @@ window.addEventListener("hashchange", () => {
 
 // ============================================================
 // Floating Visual Theme Switcher (Natal Default / Padrão)
-// Applies ONLY to the Modern Version (2.1.0)
+// Applies ONLY to the Modern Version (2.2.0)
 // ============================================================
 const visualThemeStylesheet = document.getElementById("visual-theme-stylesheet");
 const floatingThemeSwitcher = document.getElementById("floating-theme-switcher");
@@ -1934,15 +2205,202 @@ if (floatingThemeSwitcher && btnFloatingTheme) {
 
 
 // ============================================================================
-// MINHAS SEMENTES NA NUVEM (SUPABASE — TABELA "ProjectsSFD") — v2.1.0
+// MINHAS SEMENTES NA NUVEM (SUPABASE — TABELA "ProjectsSFD") — v2.2.0
 // ============================================================================
 const SEEDS_TABLE = 'ProjectsSFD';
 const MAX_SEEDS_PER_USER = 5;
+const MAX_SEEDS_WITH_OVERFLOW = 6; // 5 slots principais + 1 slot temporário (24h)
+const OVERFLOW_DELETE_MS = 24 * 60 * 60 * 1000; // 24 horas para exclusão do 6º slot
+const INACTIVITY_DELETE_MS = 15 * 24 * 60 * 60 * 1000; // 15 dias de inatividade
 let userSeeds = [];
 let currentSeed = null;
 let isSeedDirty = false;
-let seedModalMode = 'create'; // 'create' | 'save_draft' | 'rename'
+let seedModalMode = 'create'; // 'create' | 'save_draft' | 'save_and_evaluate' | 'rename'
 let seedModalTargetId = null;
+
+function formatRemainingDuration(ms) {
+    if (ms <= 0) return 'expirada';
+    const totalMinutes = Math.ceil(ms / 60000);
+    if (totalMinutes < 60) {
+        return `${totalMinutes} min`;
+    }
+    const totalHours = Math.floor(totalMinutes / 60);
+    const remMinutes = totalMinutes % 60;
+    if (totalHours < 24) {
+        return remMinutes > 0 ? `${totalHours}h ${remMinutes}m` : `${totalHours}h`;
+    }
+    const days = Math.ceil(ms / (24 * 60 * 60 * 1000));
+    return days === 1 ? '1 dia' : `${days} dias`;
+}
+
+function getSeedExpirationInfo(seed, nowMs = Date.now()) {
+    const updatedMs = seed && seed.updated_at ? new Date(seed.updated_at).getTime() : nowMs;
+    const inactivityExpiresMs = updatedMs + INACTIVITY_DELETE_MS;
+    const deleteAtMs = seed && seed.delete_at ? new Date(seed.delete_at).getTime() : null;
+
+    const isOverflowMarked = Boolean(deleteAtMs && !isNaN(deleteAtMs));
+    const effectiveExpiresMs = isOverflowMarked
+        ? Math.min(deleteAtMs, inactivityExpiresMs)
+        : inactivityExpiresMs;
+    const remainingMs = effectiveExpiresMs - nowMs;
+    const isExpired = remainingMs <= 0;
+
+    if (isOverflowMarked) {
+        return {
+            isExpired,
+            isOverflowMarked: true,
+            remainingMs,
+            expiresAtMs: effectiveExpiresMs,
+            label: isExpired ? 'Exclusão pendente' : `Exclusão em ${formatRemainingDuration(remainingMs)}`,
+            urgency: 'urgent'
+        };
+    }
+
+    const soonThresholdMs = 3 * 24 * 60 * 60 * 1000; // <= 3 dias
+    return {
+        isExpired,
+        isOverflowMarked: false,
+        remainingMs,
+        expiresAtMs: effectiveExpiresMs,
+        label: isExpired ? 'Expirada (15d)' : `Expira em ${formatRemainingDuration(remainingMs)}`,
+        urgency: remainingMs <= soonThresholdMs ? 'soon' : 'normal'
+    };
+}
+
+function findOldestSeed(seeds, excludeId = null) {
+    const candidates = (seeds || []).filter(s => s && s.id !== excludeId);
+    if (candidates.length === 0) return null;
+    return candidates.reduce((oldest, item) => {
+        const oldestMs = new Date(oldest.updated_at || oldest.created_at || 0).getTime();
+        const itemMs = new Date(item.updated_at || item.created_at || 0).getTime();
+        return itemMs < oldestMs ? item : oldest;
+    });
+}
+
+async function purgeExpiredSeedsFromSupabase(seedsList) {
+    const list = Array.isArray(seedsList) ? seedsList : [];
+    const nowMs = Date.now();
+    const expired = list.filter(s => getSeedExpirationInfo(s, nowMs).isExpired);
+    const active = list.filter(s => !getSeedExpirationInfo(s, nowMs).isExpired);
+
+    if (expired.length > 0 && supabaseClient && currentUser) {
+        const expiredIds = expired.map(s => s.id);
+        try {
+            await supabaseClient
+                .from(SEEDS_TABLE)
+                .delete()
+                .in('id', expiredIds)
+                .eq('user_id', currentUser.id);
+        } catch (err) {
+            console.error('Erro ao limpar sementes expiradas:', err);
+        }
+        if (currentSeed && expiredIds.includes(currentSeed.id)) {
+            currentSeed = null;
+            isSeedDirty = false;
+            loadBlankSeedState();
+        }
+    }
+    return active;
+}
+
+async function rescuePendingDeletionSeeds() {
+    if (!supabaseClient || !currentUser) return;
+    if (userSeeds.length > MAX_SEEDS_PER_USER) return;
+
+    const markedSeeds = userSeeds.filter(s => Boolean(s.delete_at));
+    if (markedSeeds.length === 0) return;
+
+    const markedIds = markedSeeds.map(s => s.id);
+    try {
+        const { error } = await supabaseClient
+            .from(SEEDS_TABLE)
+            .update({ delete_at: null })
+            .in('id', markedIds)
+            .eq('user_id', currentUser.id);
+
+        if (!error) {
+            userSeeds = userSeeds.map(s => markedIds.includes(s.id) ? { ...s, delete_at: null } : s);
+            if (currentSeed && markedIds.includes(currentSeed.id)) {
+                currentSeed = { ...currentSeed, delete_at: null };
+            }
+        }
+    } catch (err) {
+        console.error('Erro ao cancelar exclusão automática:', err);
+    }
+}
+
+async function markOldestSeedFor24hDeletion(excludeSeedId) {
+    if (!supabaseClient || !currentUser) return null;
+    if (userSeeds.length <= MAX_SEEDS_PER_USER) return null;
+
+    // If another seed is already marked for 24h deletion, keep it marked
+    const alreadyMarked = userSeeds.find(s => s.id !== excludeSeedId && Boolean(s.delete_at));
+    if (alreadyMarked) return alreadyMarked;
+
+    const oldest = findOldestSeed(userSeeds, excludeSeedId);
+    if (!oldest) return null;
+
+    const deleteAtIso = new Date(Date.now() + OVERFLOW_DELETE_MS).toISOString();
+    try {
+        const { data, error } = await supabaseClient
+            .from(SEEDS_TABLE)
+            .update({ delete_at: deleteAtIso })
+            .eq('id', oldest.id)
+            .eq('user_id', currentUser.id)
+            .select()
+            .single();
+
+        if (error) throw error;
+
+        userSeeds = userSeeds.map(s => s.id === data.id ? data : s);
+        if (currentSeed && currentSeed.id === data.id) {
+            currentSeed = data;
+        }
+        return data;
+    } catch (err) {
+        console.error('Erro ao marcar semente mais antiga para exclusão em 24h:', err);
+        return null;
+    }
+}
+
+async function ensureCapacityForNewSeed() {
+    // Purge any seeds that expired while the session stayed open
+    userSeeds = await purgeExpiredSeedsFromSupabase(userSeeds);
+
+    if (userSeeds.length < MAX_SEEDS_WITH_OVERFLOW) {
+        return { allowed: true, victim: null };
+    }
+
+    const victim = userSeeds.find(s => Boolean(s.delete_at)) || findOldestSeed(userSeeds);
+    if (!victim) return { allowed: true, victim: null };
+
+    const confirmed = await showConfirmModal({
+        title: 'Substituir SFD temporária?',
+        message: `Você já está usando os ${MAX_SEEDS_PER_USER} espaços principais + 1 espaço temporário.\n\nA SFD "${victim.name}" está marcada para exclusão automática em 24h. Deseja excluí-la imediatamente para salvar a nova SFD?\n(A próxima SFD mais antiga passará a ser excluída automaticamente em 24h.)`,
+        confirmText: 'Excluir e continuar',
+        cancelText: 'Cancelar',
+        variant: 'danger'
+    });
+    if (!confirmed) {
+        return { allowed: false, victim: null };
+    }
+
+    const { error } = await supabaseClient
+        .from(SEEDS_TABLE)
+        .delete()
+        .eq('id', victim.id)
+        .eq('user_id', currentUser.id);
+
+    if (error) {
+        throw new Error(`Não foi possível remover a SFD temporária anterior: ${error.message}`);
+    }
+
+    userSeeds = userSeeds.filter(s => s.id !== victim.id);
+    if (currentSeed && currentSeed.id === victim.id) {
+        currentSeed = null;
+    }
+    return { allowed: true, victim };
+}
 
 const SEED_CLASS_LABELS = {
     FPF: 'FPF • Fato Portador de Futuro',
@@ -2004,25 +2462,33 @@ function refreshWordCountsUI() {
 }
 
 function loadBlankSeedState() {
-    if (tituloInput) tituloInput.value = '';
-    if (descricaoInput) descricaoInput.value = '';
-    if (impactosInput) impactosInput.value = '';
-    if (classificacaoSelect) classificacaoSelect.value = '';
+    if (tituloInput) { tituloInput.value = ''; tituloInput.classList.remove('input-error'); }
+    if (descricaoInput) { descricaoInput.value = ''; descricaoInput.classList.remove('input-error'); }
+    if (impactosInput) { impactosInput.value = ''; impactosInput.classList.remove('input-error'); }
+    if (classificacaoSelect) { classificacaoSelect.value = ''; classificacaoSelect.classList.remove('input-error'); }
     refreshWordCountsUI();
 
     lastResponseText = '';
     lastEvaluationMeta = null;
+    if (iaFallbackNotice) {
+        iaFallbackNotice.style.display = 'none';
+        iaFallbackNotice.innerHTML = '';
+    }
     if (iaOutputContainer) iaOutputContainer.innerHTML = '';
     updateIaState(Boolean(geminiApiKey));
 }
 
 function applySeedData(data) {
     const d = data || {};
-    if (tituloInput) tituloInput.value = d.titulo || '';
-    if (descricaoInput) descricaoInput.value = d.descricao || '';
-    if (impactosInput) impactosInput.value = d.impactos || '';
-    if (classificacaoSelect) classificacaoSelect.value = d.classificacao || '';
+    if (tituloInput) { tituloInput.value = d.titulo || ''; tituloInput.classList.remove('input-error'); }
+    if (descricaoInput) { descricaoInput.value = d.descricao || ''; descricaoInput.classList.remove('input-error'); }
+    if (impactosInput) { impactosInput.value = d.impactos || ''; impactosInput.classList.remove('input-error'); }
+    if (classificacaoSelect) { classificacaoSelect.value = d.classificacao || ''; classificacaoSelect.classList.remove('input-error'); }
     refreshWordCountsUI();
+    if (iaFallbackNotice) {
+        iaFallbackNotice.style.display = 'none';
+        iaFallbackNotice.innerHTML = '';
+    }
 
     if (d.diagnostico && typeof d.diagnostico === 'string' && d.diagnostico.trim()) {
         lastResponseText = d.diagnostico;
@@ -2037,7 +2503,7 @@ function applySeedData(data) {
         iaStateLoading.classList.remove('active');
         iaStateError.classList.remove('active');
         iaStateResults.classList.add('active');
-        btnAvaliarIa.disabled = !Boolean(geminiApiKey);
+        btnAvaliarIa.disabled = false;
         if (draftNoKeyCard) draftNoKeyCard.style.display = geminiApiKey ? 'none' : 'flex';
         setApiStatusBadges(Boolean(geminiApiKey));
     } else {
@@ -2086,10 +2552,10 @@ function updateActiveSeedBar() {
         } else {
             statusEl.className = 'project-status-pill status-saved';
             statusEl.innerHTML = `<i class="fa-solid fa-circle-check"></i> Salvo${lastSavedStr ? ' ' + lastSavedStr : ''}`;
-            if (saveTextEl) saveTextEl.textContent = 'Salvar Semente';
+            if (saveTextEl) saveTextEl.textContent = 'Salvar SFD';
         }
     } else {
-        nameEl.textContent = 'Rascunho sem semente';
+        nameEl.textContent = 'Rascunho sem SFD';
         if (isSeedDirty) {
             statusEl.className = 'project-status-pill status-dirty';
             statusEl.innerHTML = `<i class="fa-solid fa-circle-dot"></i> Alterações não salvas`;
@@ -2097,37 +2563,38 @@ function updateActiveSeedBar() {
             statusEl.className = 'project-status-pill status-draft';
             statusEl.innerHTML = `<i class="fa-solid fa-file-pen"></i> Não salvo`;
         }
-        if (saveTextEl) saveTextEl.textContent = 'Salvar Semente';
+        if (saveTextEl) saveTextEl.textContent = 'Salvar SFD';
     }
 }
 
 function updateSeedsQuotaUI() {
     const count = userSeeds ? userSeeds.length : 0;
-    const isFull = count >= MAX_SEEDS_PER_USER;
+    const isFull = count === MAX_SEEDS_PER_USER;
+    const isOverflow = count > MAX_SEEDS_PER_USER;
     const quotaPill = document.getElementById('seeds-quota-pill');
     const quotaText = document.getElementById('seeds-quota-text');
     const createBtn = document.getElementById('btn-create-seed');
-    const barNewBtn = document.getElementById('btn-bar-new-seed');
 
     if (quotaText) {
-        quotaText.textContent = isFull
-            ? `${count} / ${MAX_SEEDS_PER_USER} sementes (Limite)`
-            : `${count} / ${MAX_SEEDS_PER_USER} sementes`;
+        if (isOverflow) {
+            quotaText.textContent = `${count} / ${MAX_SEEDS_PER_USER} SFDs (+1 temp. 24h)`;
+        } else if (isFull) {
+            quotaText.textContent = `${count} / ${MAX_SEEDS_PER_USER} SFDs (+1 temp. livre)`;
+        } else {
+            quotaText.textContent = `${count} / ${MAX_SEEDS_PER_USER} SFDs`;
+        }
     }
     if (quotaPill) {
         quotaPill.classList.toggle('is-full', isFull);
+        quotaPill.classList.toggle('is-overflow', isOverflow);
     }
     if (createBtn) {
-        createBtn.disabled = isFull;
-        createBtn.title = isFull
-            ? `Limite de ${MAX_SEEDS_PER_USER} sementes atingido. Exclua uma semente para criar outra.`
-            : 'Cria uma nova semente salva na nuvem';
-    }
-    if (barNewBtn) {
-        barNewBtn.disabled = isFull;
-        barNewBtn.title = isFull
-            ? `Limite de ${MAX_SEEDS_PER_USER} sementes atingido`
-            : 'Cria uma nova semente em branco';
+        createBtn.disabled = false;
+        createBtn.title = isOverflow
+            ? 'Usando o 6º espaço temporário — criar outra substituirá a SFD marcada para exclusão em 24h'
+            : isFull
+                ? 'Cria uma 6ª SFD temporária (a mais antiga será marcada para exclusão automática em 24h)'
+                : 'Cria uma nova SFD salva na conta';
     }
 }
 
@@ -2148,7 +2615,6 @@ async function loadUserSeeds() {
     const loadingEl = document.getElementById('seeds-loading');
     const emptyEl = document.getElementById('seeds-empty');
     const gridEl = document.getElementById('seeds-grid');
-    const toolbarEl = document.getElementById('seeds-toolbar');
 
     if (loadingEl) loadingEl.style.display = 'block';
     if (emptyEl) emptyEl.style.display = 'none';
@@ -2164,7 +2630,6 @@ async function loadUserSeeds() {
 
     if (error) {
         console.error('Erro ao carregar sementes:', error);
-        if (toolbarEl) toolbarEl.style.display = 'none';
         if (gridEl) {
             gridEl.innerHTML = `
                 <div class="glass-card" style="grid-column: 1 / -1; border-left: 4px solid var(--danger);">
@@ -2176,7 +2641,10 @@ async function loadUserSeeds() {
         return;
     }
 
-    userSeeds = data || [];
+    userSeeds = await purgeExpiredSeedsFromSupabase(data || []);
+    if (userSeeds.length <= MAX_SEEDS_PER_USER) {
+        await rescuePendingDeletionSeeds();
+    }
     renderSeedsList();
     updateActiveSeedBar();
 }
@@ -2184,9 +2652,6 @@ async function loadUserSeeds() {
 function renderSeedsList() {
     const emptyEl = document.getElementById('seeds-empty');
     const gridEl = document.getElementById('seeds-grid');
-    const toolbarEl = document.getElementById('seeds-toolbar');
-    const searchInput = document.getElementById('seeds-search-input');
-    const filterSelect = document.getElementById('seeds-filter-class');
 
     if (!gridEl) return;
     gridEl.innerHTML = '';
@@ -2194,39 +2659,9 @@ function renderSeedsList() {
 
     if (emptyEl) emptyEl.style.display = 'none';
 
-    const hasAnySeeds = Array.isArray(userSeeds) && userSeeds.length > 0;
-    if (toolbarEl) toolbarEl.style.display = hasAnySeeds ? 'flex' : 'none';
+    const nowMs = Date.now();
 
-    const query = (searchInput ? searchInput.value : '').trim().toLowerCase();
-    const classFilter = filterSelect ? filterSelect.value : '';
-    const isFiltering = Boolean(query || classFilter);
-    const isAtLimit = userSeeds.length >= MAX_SEEDS_PER_USER;
-
-    const filtered = userSeeds.filter(seed => {
-        const sData = seed.data || {};
-        if (classFilter && (sData.classificacao || '') !== classFilter) {
-            return false;
-        }
-        if (!query) return true;
-        const haystack = [
-            seed.name || '',
-            seed.description || '',
-            sData.titulo || '',
-            sData.descricao || ''
-        ].join(' ').toLowerCase();
-        return haystack.includes(query);
-    });
-
-    if (isFiltering && filtered.length === 0) {
-        gridEl.innerHTML = `
-            <div class="glass-card" style="grid-column: 1 / -1; text-align: center; padding: 2.25rem;">
-                <p style="color: var(--text-secondary); font-size: 0.9rem;">Nenhuma semente encontrada com esse filtro.</p>
-            </div>
-        `;
-        return;
-    }
-
-    filtered.forEach(seed => {
+    userSeeds.forEach(seed => {
         const isActive = currentSeed && currentSeed.id === seed.id;
         const sData = seed.data || {};
         const classCode = sData.classificacao || '';
@@ -2237,13 +2672,22 @@ function renderSeedsList() {
         const updatedDate = seed.updated_at ? new Date(seed.updated_at).toLocaleString([], {
             day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'
         }) : '-';
+        const expInfo = getSeedExpirationInfo(seed, nowMs);
+        const expClass = expInfo.urgency === 'urgent'
+            ? ' is-urgent'
+            : expInfo.urgency === 'soon'
+                ? ' is-soon'
+                : '';
+        const expIcon = expInfo.isOverflowMarked
+            ? 'fa-solid fa-hourglass-half'
+            : 'fa-regular fa-calendar-xmark';
 
         const previewText = seed.description
             ? seed.description
             : (sData.titulo || sData.descricao || '');
 
         const card = document.createElement('div');
-        card.className = `project-card${isActive ? ' is-active' : ''}`;
+        card.className = `project-card${isActive ? ' is-active' : ''}${expInfo.isOverflowMarked ? ' is-pending-delete' : ''}`;
         card.innerHTML = `
             <div class="project-card-header">
                 <div class="project-card-title">${escapeSeedHtml(seed.name)}</div>
@@ -2252,7 +2696,16 @@ function renderSeedsList() {
             <div class="seed-card-badges">
                 <span class="seed-class-badge"><i class="fa-solid fa-tag"></i> ${escapeSeedHtml(classLabel)}</span>
                 ${hasDiag ? `<span class="seed-diag-badge"><i class="fa-solid fa-wand-magic-sparkles"></i> Avaliada</span>` : ''}
+                <span class="seed-expiry-badge${expClass}" title="${expInfo.isOverflowMarked ? '6º espaço temporário: esta SFD mais antiga será excluída automaticamente em 24h' : 'SFDs sem salvamento por 15 dias são excluídas automaticamente. Abra e clique em Salvar para renovar.'}">
+                    <i class="${expIcon}"></i> ${escapeSeedHtml(expInfo.label)}
+                </span>
             </div>
+            ${expInfo.isOverflowMarked ? `
+                <div class="seed-delete-notice">
+                    <i class="fa-solid fa-triangle-exclamation" style="margin-top: 0.15rem; flex-shrink: 0;"></i>
+                    <span>Limite de ${MAX_SEEDS_PER_USER} SFDs excedido: exclusão automática em 24h. Exclua outra SFD para cancelar.</span>
+                </div>
+            ` : ''}
             <div class="project-card-desc">${previewText ? escapeSeedHtml(previewText) : `<span style="opacity: 0.55; font-style: italic;">Sem descrição ou título preenchido</span>`}</div>
             <div class="project-card-meta">
                 <span><i class="fa-solid fa-align-left"></i> PD: ${pdWords}p</span>
@@ -2268,60 +2721,89 @@ function renderSeedsList() {
                 <button type="button" class="btn btn-secondary btn-small btn-rename-seed" data-id="${seed.id}" title="Renomear / Editar Notas">
                     <i class="fa-solid fa-pen"></i>
                 </button>
-                <button type="button" class="btn btn-secondary btn-small btn-duplicate-seed" data-id="${seed.id}" ${isAtLimit ? 'disabled' : ''} title="${isAtLimit ? 'Limite de 5 sementes atingido' : 'Duplicar Semente'}">
+                <button type="button" class="btn btn-secondary btn-small btn-duplicate-seed" data-id="${seed.id}" title="Duplicar SFD">
                     <i class="fa-solid fa-copy"></i>
                 </button>
-                <button type="button" class="btn btn-danger btn-small btn-delete-seed" data-id="${seed.id}" title="Excluir Semente">
+                <button type="button" class="btn btn-danger btn-small btn-delete-seed" data-id="${seed.id}" title="Excluir SFD">
                     <i class="fa-solid fa-trash"></i>
                 </button>
             </div>
         `;
+        card.setAttribute('tabindex', '0');
+        card.setAttribute('role', 'button');
+        card.setAttribute('aria-label', `Abrir SFD ${seed.name}`);
+        card.addEventListener('click', (e) => {
+            if (e.target.closest('.project-card-actions')) return;
+            openSeed(seed.id);
+        });
+        card.addEventListener('keydown', (e) => {
+            if ((e.key === 'Enter' || e.key === ' ') && !e.target.closest('.project-card-actions')) {
+                e.preventDefault();
+                openSeed(seed.id);
+            }
+        });
         gridEl.appendChild(card);
     });
 
-    // Render empty visual slot cards up to MAX_SEEDS_PER_USER when not filtering
-    if (!isFiltering) {
-        const remainingSlots = Math.max(0, MAX_SEEDS_PER_USER - userSeeds.length);
-        for (let i = 0; i < remainingSlots; i++) {
-            const slotNumber = userSeeds.length + i + 1;
-            const slotCard = document.createElement('button');
-            slotCard.type = 'button';
-            slotCard.className = 'seed-slot-empty';
-            slotCard.setAttribute('aria-label', `Espaço livre ${slotNumber} de ${MAX_SEEDS_PER_USER} — Criar nova semente`);
-            slotCard.innerHTML = `
-                <div class="seed-slot-icon">
-                    <i class="fa-solid fa-plus"></i>
-                </div>
-                <div class="seed-slot-title">Espaço Disponível (${slotNumber}/${MAX_SEEDS_PER_USER})</div>
-                <div class="seed-slot-sub">Clique para criar e salvar uma nova Semente de Futuro</div>
-            `;
-            slotCard.addEventListener('click', () => openSeedModal('create'));
-            gridEl.appendChild(slotCard);
-        }
+    // Render a single "+ Nova SFD" card when below the 6-slot ceiling
+    if (userSeeds.length < MAX_SEEDS_WITH_OVERFLOW) {
+        const isAtMainLimit = userSeeds.length >= MAX_SEEDS_PER_USER;
+        const slotCard = document.createElement('button');
+        slotCard.type = 'button';
+        slotCard.className = 'seed-slot-empty';
+        slotCard.setAttribute('aria-label', isAtMainLimit ? 'Criar nova SFD no 6º espaço temporário' : 'Criar nova SFD');
+        slotCard.innerHTML = `
+            <div class="seed-slot-icon">
+                <i class="fa-solid fa-plus"></i>
+            </div>
+            <div class="seed-slot-title">${isAtMainLimit ? 'Nova SFD (6º espaço temporário)' : 'Nova SFD'}</div>
+            <div class="seed-slot-sub">${isAtMainLimit
+                ? 'Os 5 espaços estão ocupados — a SFD mais antiga expirará em 24h'
+                : `${userSeeds.length} de ${MAX_SEEDS_PER_USER} espaços ocupados • Clique para criar`}</div>
+        `;
+        slotCard.addEventListener('click', () => openSeedModal('create'));
+        gridEl.appendChild(slotCard);
     }
 
     gridEl.querySelectorAll('.btn-open-seed').forEach(btn => {
-        btn.addEventListener('click', () => openSeed(btn.getAttribute('data-id')));
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openSeed(btn.getAttribute('data-id'));
+        });
     });
     gridEl.querySelectorAll('.btn-rename-seed').forEach(btn => {
-        btn.addEventListener('click', () => openSeedModal('rename', btn.getAttribute('data-id')));
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openSeedModal('rename', btn.getAttribute('data-id'));
+        });
     });
     gridEl.querySelectorAll('.btn-duplicate-seed').forEach(btn => {
-        btn.addEventListener('click', () => duplicateSeed(btn.getAttribute('data-id')));
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            duplicateSeed(btn.getAttribute('data-id'));
+        });
     });
     gridEl.querySelectorAll('.btn-delete-seed').forEach(btn => {
-        btn.addEventListener('click', () => deleteSeed(btn.getAttribute('data-id')));
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            deleteSeed(btn.getAttribute('data-id'));
+        });
     });
 }
 
-function openSeed(seedId) {
+async function openSeed(seedId) {
     const seed = userSeeds.find(s => s.id === seedId);
     if (!seed) return;
 
     if (isSeedDirty && (!currentSeed || currentSeed.id !== seed.id)) {
-        if (!confirm('Você possui alterações não salvas na semente atual. Deseja abrir esta semente sem salvar as alterações pendentes?')) {
-            return;
-        }
+        const confirmed = await showConfirmModal({
+            title: 'Alterações não salvas',
+            message: 'Você possui alterações não salvas na SFD atual. Deseja abrir esta outra SFD sem salvar as alterações pendentes?',
+            confirmText: 'Abrir sem salvar',
+            cancelText: 'Voltar',
+            variant: 'warning'
+        });
+        if (!confirmed) return;
     }
 
     currentSeed = seed;
@@ -2331,16 +2813,35 @@ function openSeed(seedId) {
     switchToSection('section-draft');
 }
 
-function openSeedModal(mode = 'create', targetId = null) {
-    if ((mode === 'create' || mode === 'save_draft') && userSeeds.length >= MAX_SEEDS_PER_USER) {
-        alert(`Você atingiu o limite de ${MAX_SEEDS_PER_USER} sementes salvas na nuvem.\n\nPara salvar uma nova semente, exclua uma semente existente ou abra uma das já salvas para atualizá-la.`);
-        return;
-    }
+function openOverflowNoticeModal(oldestSeed) {
+    const overlay = document.getElementById('overflow-notice-modal-overlay');
+    const msgEl = document.getElementById('overflow-notice-message');
+    if (!overlay) return;
 
+    if (msgEl) {
+        const oldestNameHtml = oldestSeed && oldestSeed.name
+            ? ` (<strong>${escapeSeedHtml(oldestSeed.name)}</strong>)`
+            : '';
+        msgEl.innerHTML = `Uma <strong>SFD temporária</strong> foi criada porque os ${MAX_SEEDS_PER_USER} espaços principais já estavam ocupados.<br><br>Caso nenhuma SFD seja apagada manualmente, a mais antiga${oldestNameHtml} será excluída automaticamente dentro de <strong>24 horas</strong>.`;
+    }
+    overlay.style.display = 'flex';
+}
+
+function closeOverflowNoticeModal() {
+    const overlay = document.getElementById('overflow-notice-modal-overlay');
+    if (overlay) overlay.style.display = 'none';
+}
+
+async function openSeedModal(mode = 'create', targetId = null) {
     if (mode === 'create' && isSeedDirty && currentSeed) {
-        if (!confirm('Você possui alterações não salvas na semente atual. Deseja criar uma nova semente sem salvar antes?')) {
-            return;
-        }
+        const confirmed = await showConfirmModal({
+            title: 'Alterações não salvas',
+            message: 'Você possui alterações não salvas na SFD atual. Deseja criar uma nova SFD sem salvar antes?',
+            confirmText: 'Criar sem salvar',
+            cancelText: 'Voltar',
+            variant: 'warning'
+        });
+        if (!confirmed) return;
     }
 
     seedModalMode = mode;
@@ -2348,33 +2849,50 @@ function openSeedModal(mode = 'create', targetId = null) {
 
     const overlay = document.getElementById('seed-modal-overlay');
     const titleEl = document.getElementById('seed-modal-title');
+    const hintEl = document.getElementById('seed-modal-hint');
     const submitBtn = document.getElementById('btn-submit-seed-modal');
     const nameInput = document.getElementById('seed-modal-name');
     const descInput = document.getElementById('seed-modal-desc');
 
     if (!overlay || !nameInput || !descInput) return;
 
+    if (hintEl) {
+        hintEl.style.display = 'none';
+        hintEl.textContent = '';
+    }
+
     if (mode === 'rename' && targetId) {
         const seed = userSeeds.find(s => s.id === targetId);
-        titleEl.textContent = 'Editar Semente';
+        titleEl.textContent = 'Editar SFD';
         submitBtn.textContent = 'Salvar Alterações';
         nameInput.value = seed ? seed.name : '';
         descInput.value = seed ? (seed.description || '') : '';
+    } else if (mode === 'save_and_evaluate') {
+        titleEl.textContent = 'Criar nova SFD';
+        submitBtn.textContent = 'Salvar e Avaliar';
+        const suggestedTitle = tituloInput ? tituloInput.value.trim().slice(0, 160) : '';
+        nameInput.value = suggestedTitle;
+        descInput.value = '';
     } else if (mode === 'save_draft') {
-        titleEl.textContent = 'Salvar Rascunho na Nuvem';
-        submitBtn.textContent = 'Salvar Semente';
+        titleEl.textContent = 'Salvar SFD';
+        submitBtn.textContent = 'Salvar SFD';
         const suggestedTitle = tituloInput ? tituloInput.value.trim().slice(0, 160) : '';
         nameInput.value = suggestedTitle;
         descInput.value = '';
     } else {
-        titleEl.textContent = 'Criar Nova Semente';
-        submitBtn.textContent = 'Criar Semente';
+        titleEl.textContent = 'Criar nova SFD';
+        submitBtn.textContent = 'Criar SFD';
         nameInput.value = '';
         descInput.value = '';
     }
 
     overlay.style.display = 'flex';
-    setTimeout(() => nameInput.focus(), 50);
+    setTimeout(() => {
+        nameInput.focus();
+        if (mode === 'save_and_evaluate' || mode === 'save_draft') {
+            nameInput.select();
+        }
+    }, 50);
 }
 
 function closeSeedModal() {
@@ -2425,10 +2943,12 @@ async function handleSeedModalSubmit(e) {
             renderSeedsList();
             closeSeedModal();
         } else {
-            if (userSeeds.length >= MAX_SEEDS_PER_USER) {
-                alert(`Limite de ${MAX_SEEDS_PER_USER} sementes atingido. Exclua uma semente existente para salvar uma nova.`);
+            const capacity = await ensureCapacityForNewSeed();
+            if (!capacity.allowed) {
                 return;
             }
+            const willTriggerOverflow = userSeeds.length >= MAX_SEEDS_PER_USER;
+
             if (seedModalMode === 'create') {
                 loadBlankSeedState();
             }
@@ -2450,19 +2970,64 @@ async function handleSeedModalSubmit(e) {
 
             if (error) throw error;
 
+            const shouldEvaluateAfterSave = (seedModalMode === 'save_and_evaluate');
             currentSeed = data;
             isSeedDirty = false;
             userSeeds.unshift(data);
+
+            let markedOldestSeed = null;
+            if (willTriggerOverflow) {
+                markedOldestSeed = await markOldestSeedFor24hDeletion(data.id);
+            }
+
             renderSeedsList();
             updateActiveSeedBar();
             closeSeedModal();
-            switchToSection('section-draft');
+            if (shouldEvaluateAfterSave) {
+                runIaEvaluation();
+            } else {
+                switchToSection('section-draft');
+            }
+            if (willTriggerOverflow) {
+                openOverflowNoticeModal(markedOldestSeed);
+            }
         }
     } catch (err) {
-        alert(`Erro ao salvar semente no Supabase:\n${err.message}`);
+        showToast(`Erro ao salvar SFD no Supabase: ${err.message}`, 'error', 6000);
     } finally {
         submitBtn.disabled = false;
         submitBtn.textContent = originalText;
+    }
+}
+
+async function autoSaveCurrentSeedQuietly() {
+    if (!supabaseClient || !currentUser || !currentSeed) return false;
+    try {
+        const payload = serializeSeedData();
+        const nowIso = new Date().toISOString();
+        const { data, error } = await supabaseClient
+            .from(SEEDS_TABLE)
+            .update({
+                user_email: currentUser.email || '',
+                data: payload,
+                updated_at: nowIso
+            })
+            .eq('id', currentSeed.id)
+            .eq('user_id', currentUser.id)
+            .select()
+            .single();
+
+        if (error) throw error;
+
+        currentSeed = data;
+        isSeedDirty = false;
+        userSeeds = [data, ...userSeeds.filter(s => s.id !== data.id)];
+        renderSeedsList();
+        updateActiveSeedBar();
+        return true;
+    } catch (err) {
+        console.error('Erro ao salvar semente automaticamente:', err);
+        return false;
     }
 }
 
@@ -2516,8 +3081,9 @@ async function handleSaveCurrentSeed() {
                 btnDraftSave.innerHTML = origDraftSaveHtml;
             }, 1600);
         }
+        showToast('SFD salva com sucesso!', 'success', 2600);
     } catch (err) {
-        alert(`Erro ao salvar semente:\n${err.message}`);
+        showToast(`Erro ao salvar SFD: ${err.message}`, 'error', 5500);
         if (btnDraftSave) btnDraftSave.innerHTML = origDraftSaveHtml;
     } finally {
         if (btnSave) btnSave.disabled = false;
@@ -2528,14 +3094,14 @@ async function handleSaveCurrentSeed() {
 
 async function duplicateSeed(seedId) {
     if (!supabaseClient || !currentUser) return;
-    if (userSeeds.length >= MAX_SEEDS_PER_USER) {
-        alert(`Você atingiu o limite de ${MAX_SEEDS_PER_USER} sementes salvas na nuvem. Exclua uma semente existente antes de duplicar.`);
-        return;
-    }
     const orig = userSeeds.find(s => s.id === seedId);
     if (!orig) return;
 
     try {
+        const capacity = await ensureCapacityForNewSeed();
+        if (!capacity.allowed) return;
+        const willTriggerOverflow = userSeeds.length >= MAX_SEEDS_PER_USER;
+
         const nowIso = new Date().toISOString();
         const { data, error } = await supabaseClient
             .from(SEEDS_TABLE)
@@ -2553,9 +3119,19 @@ async function duplicateSeed(seedId) {
         if (error) throw error;
 
         userSeeds.unshift(data);
+        let markedOldestSeed = null;
+        if (willTriggerOverflow) {
+            markedOldestSeed = await markOldestSeedFor24hDeletion(data.id);
+        }
         renderSeedsList();
+        updateActiveSeedBar();
+        if (willTriggerOverflow) {
+            openOverflowNoticeModal(markedOldestSeed);
+        } else {
+            showToast('SFD duplicada com sucesso!', 'success', 2800);
+        }
     } catch (err) {
-        alert(`Erro ao duplicar semente:\n${err.message}`);
+        showToast(`Erro ao duplicar SFD: ${err.message}`, 'error', 5500);
     }
 }
 
@@ -2564,9 +3140,14 @@ async function deleteSeed(seedId) {
     const seed = userSeeds.find(s => s.id === seedId);
     if (!seed) return;
 
-    if (!confirm(`Tem certeza que deseja excluir permanentemente a semente "${seed.name}"? Esta ação não pode ser desfeita.`)) {
-        return;
-    }
+    const confirmed = await showConfirmModal({
+        title: 'Excluir SFD permanentemente',
+        message: `Tem certeza que deseja excluir permanentemente a SFD "${seed.name}"?\nEsta ação não pode ser desfeita.`,
+        confirmText: 'Excluir',
+        cancelText: 'Cancelar',
+        variant: 'danger'
+    });
+    if (!confirmed) return;
 
     try {
         const { error } = await supabaseClient
@@ -2584,9 +3165,14 @@ async function deleteSeed(seedId) {
             loadBlankSeedState();
             updateActiveSeedBar();
         }
+        // Auto-rescue: returning to <= 5 SFDs cancels any pending 24h overflow deletion
+        if (userSeeds.length <= MAX_SEEDS_PER_USER) {
+            await rescuePendingDeletionSeeds();
+        }
         renderSeedsList();
+        showToast(`SFD "${seed.name}" excluída.`, 'info', 3000);
     } catch (err) {
-        alert(`Erro ao excluir semente:\n${err.message}`);
+        showToast(`Erro ao excluir SFD: ${err.message}`, 'error', 5500);
     }
 }
 
@@ -2596,22 +3182,27 @@ const btnCreateSeed = document.getElementById('btn-create-seed');
 const btnCreateFirstSeed = document.getElementById('btn-create-first-seed');
 const btnSaveSeed = document.getElementById('btn-save-seed');
 const btnDraftSaveSeed = document.getElementById('btn-draft-save-seed');
-const btnBarNewSeed = document.getElementById('btn-bar-new-seed');
-const btnBarOpenSeeds = document.getElementById('btn-bar-open-seeds');
 const formSeedModal = document.getElementById('form-seed-modal');
 const btnCloseSeedModal = document.getElementById('btn-close-seed-modal');
 const btnCancelSeedModal = document.getElementById('btn-cancel-seed-modal');
 const seedModalOverlay = document.getElementById('seed-modal-overlay');
-const seedsSearchInput = document.getElementById('seeds-search-input');
-const seedsFilterClass = document.getElementById('seeds-filter-class');
+const overflowNoticeModalOverlay = document.getElementById('overflow-notice-modal-overlay');
+const btnCloseOverflowModal = document.getElementById('btn-close-overflow-modal');
+const btnOkOverflowModal = document.getElementById('btn-ok-overflow-modal');
+
+if (btnCloseOverflowModal) btnCloseOverflowModal.addEventListener('click', closeOverflowNoticeModal);
+if (btnOkOverflowModal) btnOkOverflowModal.addEventListener('click', closeOverflowNoticeModal);
+if (overflowNoticeModalOverlay) {
+    overflowNoticeModalOverlay.addEventListener('click', (e) => {
+        if (e.target === overflowNoticeModalOverlay) closeOverflowNoticeModal();
+    });
+}
 
 if (btnRefreshSeeds) btnRefreshSeeds.addEventListener('click', loadUserSeeds);
 if (btnCreateSeed) btnCreateSeed.addEventListener('click', () => openSeedModal('create'));
 if (btnCreateFirstSeed) btnCreateFirstSeed.addEventListener('click', () => openSeedModal('create'));
 if (btnSaveSeed) btnSaveSeed.addEventListener('click', handleSaveCurrentSeed);
 if (btnDraftSaveSeed) btnDraftSaveSeed.addEventListener('click', handleSaveCurrentSeed);
-if (btnBarNewSeed) btnBarNewSeed.addEventListener('click', () => openSeedModal('create'));
-if (btnBarOpenSeeds) btnBarOpenSeeds.addEventListener('click', () => switchToSection('section-seeds'));
 if (formSeedModal) formSeedModal.addEventListener('submit', handleSeedModalSubmit);
 if (btnCloseSeedModal) btnCloseSeedModal.addEventListener('click', closeSeedModal);
 if (btnCancelSeedModal) btnCancelSeedModal.addEventListener('click', closeSeedModal);
@@ -2620,8 +3211,6 @@ if (seedModalOverlay) {
         if (e.target === seedModalOverlay) closeSeedModal();
     });
 }
-if (seedsSearchInput) seedsSearchInput.addEventListener('input', renderSeedsList);
-if (seedsFilterClass) seedsFilterClass.addEventListener('change', renderSeedsList);
 
 // Atalho Ctrl+S / Cmd+S para salvar a semente ativa
 document.addEventListener('keydown', (e) => {
@@ -2629,10 +3218,151 @@ document.addEventListener('keydown', (e) => {
         if (authOverlay && authOverlay.style.display !== 'none') return;
         e.preventDefault();
         handleSaveCurrentSeed();
+    } else if (e.key === 'Escape' && feedbackModalOverlay && feedbackModalOverlay.style.display === 'flex') {
+        closeFeedbackModal();
+    } else if (e.key === 'Escape' && overflowNoticeModalOverlay && overflowNoticeModalOverlay.style.display === 'flex') {
+        closeOverflowNoticeModal();
     } else if (e.key === 'Escape' && seedModalOverlay && seedModalOverlay.style.display === 'flex') {
         closeSeedModal();
     }
 });
+
+// ============================================================================
+// SISTEMA DE FEEDBACK DOS USUÁRIOS (SUPABASE — TABELA "Feedbacks") — v2.2.0
+// ============================================================================
+const FEEDBACKS_TABLE = 'Feedbacks';
+const btnOpenFeedback = document.getElementById('btn-open-feedback');
+const feedbackModalOverlay = document.getElementById('feedback-modal-overlay');
+const btnCloseFeedbackModal = document.getElementById('btn-close-feedback-modal');
+const btnCancelFeedbackModal = document.getElementById('btn-cancel-feedback-modal');
+const formFeedbackModal = document.getElementById('form-feedback-modal');
+const feedbackMessageInput = document.getElementById('feedback-message-input');
+const feedbackCharCount = document.getElementById('feedback-char-count');
+const btnSubmitFeedback = document.getElementById('btn-submit-feedback');
+const feedbackCatButtons = document.querySelectorAll('.feedback-cat-btn');
+let selectedFeedbackCategory = 'sugestao';
+
+function getCurrentPageContextLabel() {
+    const activeSec = document.querySelector('.content-section.active');
+    if (!activeSec) return 'CoSFD';
+    const map = {
+        'section-seeds': 'Minhas Sementes',
+        'section-draft': 'Rascunho',
+        'section-diagnostics': 'Diagnóstico',
+        'section-settings': 'Configuração API'
+    };
+    return map[activeSec.id] || activeSec.id;
+}
+
+function setFeedbackCategory(cat) {
+    selectedFeedbackCategory = cat || 'sugestao';
+    feedbackCatButtons.forEach(btn => {
+        const isActive = btn.getAttribute('data-category') === selectedFeedbackCategory;
+        btn.classList.toggle('active', isActive);
+        btn.setAttribute('aria-pressed', String(isActive));
+    });
+}
+
+function openFeedbackModal() {
+    if (!feedbackModalOverlay) return;
+    setFeedbackCategory('sugestao');
+    if (feedbackMessageInput) {
+        feedbackMessageInput.value = '';
+        feedbackMessageInput.classList.remove('input-error');
+    }
+    if (feedbackCharCount) feedbackCharCount.textContent = '0 / 2000';
+    feedbackModalOverlay.style.display = 'flex';
+    if (feedbackMessageInput) setTimeout(() => feedbackMessageInput.focus(), 50);
+}
+
+function closeFeedbackModal() {
+    if (feedbackModalOverlay) feedbackModalOverlay.style.display = 'none';
+}
+
+feedbackCatButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+        setFeedbackCategory(btn.getAttribute('data-category'));
+    });
+});
+
+if (feedbackMessageInput) {
+    feedbackMessageInput.addEventListener('input', () => {
+        feedbackMessageInput.classList.remove('input-error');
+        if (feedbackCharCount) {
+            feedbackCharCount.textContent = `${feedbackMessageInput.value.length} / 2000`;
+        }
+    });
+}
+
+if (btnOpenFeedback) btnOpenFeedback.addEventListener('click', openFeedbackModal);
+if (btnCloseFeedbackModal) btnCloseFeedbackModal.addEventListener('click', closeFeedbackModal);
+if (btnCancelFeedbackModal) btnCancelFeedbackModal.addEventListener('click', closeFeedbackModal);
+if (feedbackModalOverlay) {
+    feedbackModalOverlay.addEventListener('click', (e) => {
+        if (e.target === feedbackModalOverlay) closeFeedbackModal();
+    });
+}
+
+if (formFeedbackModal) {
+    formFeedbackModal.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!supabaseClient || !currentUser) {
+            showToast('Faça login para enviar um feedback.', 'warning');
+            return;
+        }
+
+        const message = feedbackMessageInput ? feedbackMessageInput.value.trim() : '';
+        if (!message) {
+            if (feedbackMessageInput) {
+                feedbackMessageInput.classList.add('input-error');
+                feedbackMessageInput.focus();
+            }
+            showToast('Escreva sua mensagem antes de enviar.', 'warning');
+            return;
+        }
+
+        const origBtnHtml = btnSubmitFeedback ? btnSubmitFeedback.innerHTML : '';
+        if (btnSubmitFeedback) {
+            btnSubmitFeedback.disabled = true;
+            btnSubmitFeedback.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Enviando...';
+        }
+
+        try {
+            // Note: Do NOT chain .select() here because SELECT on Feedbacks is restricted to Super Admins (user_level >= 3)
+            const { error } = await supabaseClient
+                .from(FEEDBACKS_TABLE)
+                .insert([{
+                    user_id: currentUser.id,
+                    user_email: currentUser.email || '',
+                    tool: 'cosfd',
+                    app_version: '2.2.0',
+                    category: selectedFeedbackCategory,
+                    message,
+                    page_context: getCurrentPageContextLabel()
+                }]);
+
+            if (error) throw error;
+
+            closeFeedbackModal();
+            showToast('Obrigado! Seu feedback foi enviado com sucesso.', 'success', 4500);
+        } catch (err) {
+            console.error('Erro ao enviar feedback:', err);
+            const isRateLimited = /row-level security/i.test(err?.message || '');
+            showToast(
+                isRateLimited
+                    ? 'Você atingiu o limite temporário de envios de feedback (5 em 24h). Tente novamente mais tarde.'
+                    : `Não foi possível enviar o feedback: ${err?.message || 'erro desconhecido.'}`,
+                'error',
+                6000
+            );
+        } finally {
+            if (btnSubmitFeedback) {
+                btnSubmitFeedback.disabled = false;
+                btnSubmitFeedback.innerHTML = origBtnHtml;
+            }
+        }
+    });
+}
 
 // Inicializa estado visual da barra de semente ativa
 updateActiveSeedBar();

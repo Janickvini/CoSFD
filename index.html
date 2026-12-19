@@ -4,7 +4,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Copiloto SFD 2.1.0 - Avaliador de Sementes de Futuro</title>
+    <title>Copiloto SFD</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%234A58D1'/%3E%3Cstop offset='100%25' stop-color='%232B6CB0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='15' fill='url(%23g)'/%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cline x1='32' y1='10' x2='32' y2='14'/%3E%3Ccircle cx='32' cy='20' r='5.5'/%3E%3Cline x1='29.2' y1='25' x2='18' y2='52'/%3E%3Cline x1='34.8' y1='25' x2='46' y2='52'/%3E%3Cpath d='M13 38 Q32 48 51 38' stroke-width='3.6'/%3E%3C/g%3E%3C/svg%3E">
     <!-- Google Fonts: Plus Jakarta Sans (headings) and Inter (body) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,9 +17,9 @@
     <!-- jsPDF for vector PDF diagnostics report export -->
     <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 
-    <!-- Version 2.1.0 Base Stylesheet -->
+    <!-- Version 2.2.0 Base Stylesheet -->
     <link rel="stylesheet" href="styles.css">
-    <!-- Dynamic Visual Theme Override (Tema de Natal padrão na v2.1.0) -->
+    <!-- Dynamic Visual Theme Override (Tema de Natal padrão na v2.2.0) -->
     <link rel="stylesheet" href="style_natal.css" id="visual-theme-stylesheet">
 
     <!-- Supabase Client Library -->
@@ -116,7 +117,7 @@
     <div class="app-container">
         <!-- Sidebar Navigation -->
         <aside class="sidebar">
-            <div class="brand-header" style="display: flex; flex-direction: column; gap: 1rem; width: 100%;">
+            <div class="brand-header" style="display: flex; flex-direction: column; gap: 0.85rem; width: 100%;">
                 <div class="logo-container">
                     <i class="fa-solid fa-compass-drafting logo-icon"></i>
                     <div>
@@ -124,24 +125,6 @@
                         <div class="logo-sub">LSC / EGN</div>
                     </div>
                 </div>
-                <div class="natal-badge" aria-label="Tema de Natal">
-                    <svg class="natal-badge-star" width="13" height="13" viewBox="0 0 32 36" fill="none" aria-hidden="true">
-                        <path d="M16 1L18.4 12.6L29 15L18.4 17.4L16 35L13.6 17.4L3 15L13.6 12.6L16 1Z" fill="currentColor"/>
-                        <path d="M16 8L17.4 13.6L23 15L17.4 16.4L16 22L14.6 16.4L9 15L14.6 13.6L16 8Z" fill="currentColor" opacity="0.55" transform="rotate(45 16 15)"/>
-                    </svg>
-                    <span>Boas Festas</span>
-                    <svg class="natal-badge-holly" width="15" height="11" viewBox="0 0 24 18" fill="none" aria-hidden="true">
-                        <path d="M12 10C9.5 6.5 5 5.5 2 8C4.5 10.5 7 12.5 11.5 11.5" fill="#2f855a" opacity="0.9"/>
-                        <path d="M12 10C14.5 6.5 19 5.5 22 8C19.5 10.5 17 12.5 12.5 11.5" fill="#2f855a" opacity="0.9"/>
-                        <circle cx="12" cy="11.5" r="2.1" fill="#d93044"/>
-                        <circle cx="10" cy="13.6" r="1.7" fill="#b81d30"/>
-                        <circle cx="14" cy="13.6" r="1.7" fill="#b81d30"/>
-                    </svg>
-                </div>
-                <a href="versao-antiga/index.html" id="btn-open-classic" class="btn-version-switch" title="Alternar para a interface clássica (Versão 1.2.1)">
-                    <i class="fa-solid fa-clock-rotate-left"></i>
-                    <span>Não se adaptou?<br>Use a versão antiga</span>
-                </a>
             </div>
 
             <ul class="nav-menu" style="display: flex; flex-direction: column; gap: 0.45rem; flex-grow: 1;">
@@ -162,48 +145,40 @@
                     <span>Configuração API</span>
                 </li>
 
-                <!-- Sidebar Active Seed Card -->
-                <li style="margin-top: auto; padding-top: 0.75rem; list-style: none;">
-                    <div id="active-seed-bar" class="active-project-bar sidebar-project-card">
+                <!-- Sidebar Active SFD Card (Compact) -->
+                <li style="margin-top: auto; padding-top: 0.55rem; list-style: none;">
+                    <div id="active-seed-bar" class="active-project-bar sidebar-project-card sidebar-project-compact">
                         <div class="active-project-info">
                             <div class="sidebar-project-kicker">
                                 <i class="fa-solid fa-seedling" style="color: var(--accent);"></i>
-                                <span class="active-project-label">Semente Ativa</span>
+                                <span class="active-project-label">SFD Ativa</span>
                             </div>
-                            <strong id="active-seed-name" class="sidebar-project-name">Rascunho sem semente</strong>
+                            <strong id="active-seed-name" class="sidebar-project-name">Rascunho sem SFD</strong>
                             <span id="active-seed-status" class="project-status-pill status-draft"><i class="fa-solid fa-file-pen"></i> Não salvo</span>
                         </div>
-                        <div class="active-project-actions">
-                            <button type="button" class="btn btn-primary btn-small w-100" id="btn-save-seed" title="Salva a semente na nuvem (Ctrl+S / Cmd+S)">
-                                <i class="fa-solid fa-cloud-arrow-up"></i> <span id="btn-save-seed-text">Salvar Semente</span>
-                            </button>
-                            <div class="sidebar-project-subactions">
-                                <button type="button" class="btn btn-secondary btn-small" id="btn-bar-new-seed" title="Cria uma nova semente em branco">
-                                    <i class="fa-solid fa-plus"></i> Nova
-                                </button>
-                                <button type="button" class="btn btn-secondary btn-small" id="btn-bar-open-seeds" title="Voltar para a lista de sementes salvas">
-                                    <i class="fa-solid fa-folder-open"></i> Sementes
-                                </button>
-                            </div>
-                        </div>
+                        <button type="button" class="btn btn-primary btn-small w-100" id="btn-save-seed" title="Salva a SFD e renova o prazo de 15 dias (Ctrl+S / Cmd+S)">
+                            <i class="fa-solid fa-cloud-arrow-up"></i> <span id="btn-save-seed-text">Salvar SFD</span>
+                        </button>
                     </div>
                 </li>
 
                 <!-- Permanent Disclaimer / Banner de Isenção -->
-                <li style="padding-top: 0.6rem; list-style: none;">
-                    <div class="disclaimer-banner" style="padding: 0.75rem; border-radius: 8px; font-size: 0.75rem; display: flex; flex-direction: column; gap: 0.35rem;">
-                        <div class="disclaimer-icon" style="font-size: 1rem; color: var(--warning); display: flex; align-items: center; gap: 0.4rem;">
-                            <i class="fa-solid fa-triangle-exclamation"></i> <strong style="color: var(--warning); text-transform: uppercase; font-size: 0.7rem; letter-spacing: 0.8px; margin: 0;">Aviso de Responsabilidade</strong>
+                <li style="padding-top: 0.55rem; list-style: none;">
+                    <div class="disclaimer-banner sidebar-disclaimer">
+                        <div class="disclaimer-icon">
+                            <i class="fa-solid fa-triangle-exclamation"></i> <strong class="disclaimer-title">Aviso de Responsabilidade</strong>
                         </div>
-                        <div class="disclaimer-content" style="font-size: 0.72rem; color: var(--text-secondary); line-height: 1.45;">
+                        <div class="disclaimer-content">
                             O Copiloto SFD é uma ferramenta de apoio analítico. Todas as sugestões devem ser reavaliadas criticamente pelo redator antes da incorporação.
                         </div>
                     </div>
                 </li>
 
-                <li class="nav-item" id="btn-logout" style="border-top: 1px solid var(--border-soft); padding-top: 0.75rem; margin-top: 0.35rem; color: var(--danger) !important;">
-                    <i class="fa-solid fa-right-from-bracket" style="color: var(--danger);"></i>
-                    <span>Sair da Conta</span>
+                <li class="sidebar-logout-wrap">
+                    <div class="nav-item sidebar-logout-item" id="btn-logout" role="button" tabindex="0">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                        <span>Sair da Conta</span>
+                    </div>
                 </li>
             </ul>
 
@@ -243,7 +218,7 @@
                     © 2026 VJ Futuros<br>
                     Desenvolvido por <strong>Vinicius Janick</strong><br>
                     Operacionalizado via <strong>Google Antigravity</strong><br>
-                    <span style="font-weight: 600; color: var(--text-primary);">v. 2.1.0</span>
+                    <span style="font-weight: 600; color: var(--text-primary);">v. 2.2.0</span>
                 </p>
             </div>
         </aside>
@@ -255,17 +230,16 @@
                 <div class="section-header" style="flex-wrap: wrap; gap: 1rem;">
                     <div style="flex: 1 1 320px; min-width: 0;">
                         <h1 class="section-title">Minhas Sementes</h1>
-                        <p class="section-desc">Salve até 5 sementes de futuro na nuvem. Campos e diagnósticos ficam preservados na sua conta.</p>
                     </div>
                     <div style="display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; flex-shrink: 0;">
-                        <span id="seeds-quota-pill" class="seeds-quota-pill" title="Limite de sementes salvas por conta">
-                            <i class="fa-solid fa-seedling"></i> <span id="seeds-quota-text">0 / 5 sementes</span>
+                        <span id="seeds-quota-pill" class="seeds-quota-pill" title="Limite de SFDs salvas por conta">
+                            <i class="fa-solid fa-seedling"></i> <span id="seeds-quota-text">0 / 5 SFDs</span>
                         </span>
-                        <button type="button" class="btn btn-secondary btn-small" id="btn-refresh-seeds" title="Recarrega a lista de sementes do servidor">
+                        <button type="button" class="btn btn-secondary btn-small" id="btn-refresh-seeds" title="Recarrega a lista de SFDs do servidor">
                             <i class="fa-solid fa-rotate"></i> Atualizar
                         </button>
                         <button type="button" class="btn btn-primary btn-small" id="btn-create-seed">
-                            <i class="fa-solid fa-plus"></i> Nova Semente
+                            <i class="fa-solid fa-plus"></i> Nova SFD
                         </button>
                         <div class="natal-star-inline" aria-hidden="true" title="Estrela de Natal">
                             <svg viewBox="0 0 64 76" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -295,37 +269,25 @@
                     </p>
                 </div>
 
-                <!-- Search & Filter Bar -->
-                <div id="seeds-toolbar" class="seeds-toolbar" style="display: none;">
-                    <div class="seeds-search-wrap">
-                        <i class="fa-solid fa-magnifying-glass"></i>
-                        <input type="text" id="seeds-search-input" class="form-input" placeholder="Buscar por nome, título ou descrição..." autocomplete="off">
-                    </div>
-                    <select id="seeds-filter-class" class="seeds-filter-select" aria-label="Filtrar por classificação">
-                        <option value="">Todas as classificações</option>
-                        <option value="FPF">FPF — Fato Portador de Futuro</option>
-                        <option value="EA">EA — Estratégia dos Atores</option>
-                        <option value="TP">TP — Tendência de Peso</option>
-                        <option value="SI">SI — Surpresa Inevitável</option>
-                        <option value="FPD">FPD — Fato Pré-Determinado</option>
-                        <option value="IC">IC — Incerteza Crítica</option>
-                        <option value="Coringa">Coringa (Wild Card)</option>
-                    </select>
+                <!-- Aviso de Exclusão Automática por Inatividade -->
+                <div class="seeds-inactivity-banner" role="note" aria-label="Aviso de exclusão automática por inatividade">
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                    <span>SFDs que permanecerem sem acesso por <strong>15 dias</strong> são excluídas automaticamente.</span>
                 </div>
 
                 <div id="seeds-loading" class="glass-card" style="display: none; text-align: center; padding: 3rem;">
                     <div class="spinner" style="margin: 0 auto 1rem auto; width: 36px; height: 36px;"></div>
-                    <p style="color: var(--text-secondary);">Carregando suas sementes...</p>
+                    <p style="color: var(--text-secondary);">Carregando suas SFDs...</p>
                 </div>
 
                 <div id="seeds-empty" class="glass-card" style="display: none; text-align: center; padding: 3rem 2rem;">
                     <i class="fa-solid fa-seedling" style="font-size: 2.8rem; color: var(--accent); opacity: 0.9; margin-bottom: 1rem; display: block;"></i>
-                    <h3 style="font-family: var(--font-heading); margin-bottom: 0.5rem; color: var(--text-primary);">Nenhuma semente salva ainda</h3>
+                    <h3 style="font-family: var(--font-heading); margin-bottom: 0.5rem; color: var(--text-primary);">Nenhuma SFD salva ainda</h3>
                     <p style="color: var(--text-secondary); max-width: 480px; margin: 0 auto 1.5rem auto; font-size: 0.9rem;">
-                        Crie sua primeira semente para salvar permanentemente o título, parágrafo descritivo, impactos em defesa, classificação e o parecer gerado pela IA.
+                        Crie sua primeira SFD para salvar o título, parágrafo descritivo, impactos em defesa, classificação e o parecer gerado pela IA.
                     </p>
                     <button type="button" class="btn btn-primary" id="btn-create-first-seed">
-                        <i class="fa-solid fa-plus"></i> Criar Primeira Semente
+                        <i class="fa-solid fa-plus"></i> Criar Primeira SFD
                     </button>
                 </div>
 
@@ -339,7 +301,7 @@
                 <div class="section-header" style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
                     <div>
                         <h1 class="section-title">Rascunho da Semente</h1>
-                        <p class="section-desc">Insira os campos da sua semente de futuro para avaliação.</p>
+                        <p class="section-desc">Insira os campos da sua SFD para avaliação.</p>
                     </div>
                     <div style="display: flex; align-items: center; gap: 0.65rem;">
                         <!-- Connection Badge -->
@@ -440,10 +402,10 @@
                             <button type="button" id="btn-clear-fields" class="btn btn-secondary" style="flex: 1; min-width: 140px;" title="Limpar todos os campos">
                                 <i class="fa-solid fa-trash-can"></i> Limpar Campos
                             </button>
-                            <button type="button" id="btn-draft-save-seed" class="btn btn-secondary" style="flex: 1; min-width: 150px;" title="Salvar semente na nuvem (Ctrl+S / Cmd+S)">
-                                <i class="fa-solid fa-cloud-arrow-up"></i> Salvar Semente
+                            <button type="button" id="btn-draft-save-seed" class="btn btn-secondary" style="flex: 1; min-width: 150px;" title="Salvar SFD e renovar o prazo de 15 dias (Ctrl+S / Cmd+S)">
+                                <i class="fa-solid fa-cloud-arrow-up"></i> Salvar SFD
                             </button>
-                            <button type="button" id="btn-avaliar-ia" class="btn btn-primary btn-glow" style="flex: 1.5; min-width: 160px;" disabled>
+                            <button type="button" id="btn-avaliar-ia" class="btn btn-primary btn-glow" style="flex: 1.5; min-width: 160px;">
                                 <i class="fa-solid fa-circle-nodes"></i> Avaliar com IA
                             </button>
                         </div>
@@ -497,7 +459,7 @@
                                     <i class="fa-solid fa-circle-check"></i> Chave API Conectada
                                 </h4>
                                 <p style="margin: 0; font-size: 0.85rem; color: var(--text-secondary); line-height: 1.45;">
-                                    A plataforma está conectada com sucesso ao modelo selecionado e pronta para avaliar suas Sementes de Futuro.
+                                    A plataforma está conectada com sucesso ao modelo selecionado e pronta para avaliar suas SFDs.
                                 </p>
                             </div>
                         </div>
@@ -510,16 +472,17 @@
 
                         <!-- State 4: Results -->
                         <div id="ia-state-results" class="ia-state-card">
-                            <div style="width: 100%; text-align: center; margin-bottom: 1.5rem;">
+                            <div style="width: 100%; text-align: center; margin-bottom: 1.25rem;">
                                 <span class="results-disclaimer" style="color: var(--danger); font-size: 0.95rem; font-weight: 700; display: inline-flex; align-items: center; gap: 0.4rem;">
                                     <i class="fa-solid fa-triangle-exclamation"></i> Lembre-se: Reavalie criticamente antes de usar!
                                 </span>
                             </div>
+                            <div id="ia-fallback-notice" class="ia-fallback-notice" style="display: none;"></div>
                             <div class="ia-results-actions" style="display: flex; gap: 0.75rem; width: 100%; margin-bottom: 1.25rem; justify-content: center; flex-wrap: wrap;">
                                 <button type="button" id="btn-copy-results" class="btn btn-secondary btn-small" title="Copiar diagnóstico em texto bruto" style="display: inline-flex; align-items: center; gap: 0.4rem; cursor: pointer; border-radius: 8px; font-size: 0.8rem; font-weight: 600; padding: 0.4rem 0.8rem;">
                                     <i class="fa-solid fa-copy"></i> Copiar Resultados
                                 </button>
-                                <button type="button" id="btn-export-pdf" class="btn btn-primary btn-small" title="Exportar SF submetida, registro de auditoria e avaliação em PDF" style="display: inline-flex; align-items: center; gap: 0.4rem; cursor: pointer; border-radius: 8px; font-size: 0.8rem; font-weight: 600; padding: 0.4rem 0.85rem;">
+                                <button type="button" id="btn-export-pdf" class="btn btn-primary btn-small" title="Exportar SFD submetida, registro de auditoria e avaliação em PDF" style="display: inline-flex; align-items: center; gap: 0.4rem; cursor: pointer; border-radius: 8px; font-size: 0.8rem; font-weight: 600; padding: 0.4rem 0.85rem;">
                                     <i class="fa-solid fa-file-pdf"></i> Exportar PDF
                                 </button>
                                 <button type="button" id="btn-clear-results" class="btn btn-secondary btn-small" title="Limpar diagnóstico" style="display: inline-flex; align-items: center; gap: 0.4rem; cursor: pointer; border-radius: 8px; font-size: 0.8rem; font-weight: 600; padding: 0.4rem 0.8rem;">
@@ -578,10 +541,6 @@
                                 <li style="margin-bottom: 0.4rem; line-height: 1.4;">Clique em <strong>"Create API key"</strong> e selecione a opção <strong>"Create API key in new project"</strong>.</li>
                                 <li style="margin-bottom: 0.4rem; line-height: 1.4;">Copie a chave gerada (que inicia com <code>AIzaSy...</code>), cole no campo abaixo e clique em <strong>Salvar</strong>.</li>
                             </ol>
-                            <div class="tutorial-warning" style="margin: 0.65rem 0 0 0; font-size: 0.75rem; color: var(--text-secondary); display: flex; align-items: center; gap: 0.4rem;">
-                                <i class="fa-solid fa-shield-halved" style="color: var(--success);"></i>
-                                <span><strong>Privacidade & Segurança:</strong> Sua chave é armazenada apenas localmente no seu próprio navegador e nunca é enviada a terceiros.</span>
-                            </div>
                         </div>
                     </details>
                 </div>
@@ -594,6 +553,10 @@
                             <button type="button" id="btn-save-key" class="btn btn-accent">Salvar</button>
                         </div>
                         <p id="api-key-feedback" style="display: none; margin: 0.5rem 0 0 0; font-size: 0.82rem; font-weight: 600;"></p>
+                        <div class="tutorial-warning" style="margin: 0.65rem 0 0 0; font-size: 0.78rem; color: var(--text-secondary); display: flex; align-items: flex-start; gap: 0.45rem; line-height: 1.4;">
+                            <i class="fa-solid fa-shield-halved" style="color: var(--success); margin-top: 0.15rem; flex-shrink: 0;"></i>
+                            <span><strong>Privacidade & Segurança:</strong> Sua chave é armazenada apenas localmente no seu próprio navegador e nunca é enviada a terceiros.</span>
+                        </div>
                     </div>
 
                     <div class="form-group">
@@ -610,42 +573,29 @@
                                 <i class="fa-solid fa-circle-question" style="color: var(--accent);"></i> Que modelo devo escolher?
                             </div>
                             <ul style="margin: 0; padding-left: 1.15rem; display: flex; flex-direction: column; gap: 0.25rem;">
-                                <li><strong>Gemini 2.5 Flash (Recomendado):</strong> Sugestão do desenvolvedor, contudo, por ser mais antiga, pode não estar disponível para todos os usuários. Se for o seu caso, ao clicar em "Avaliar com IA" o sistema vai retornar uma mensagem de <em>"This model models/gemini-2.5-flash is no longer available to new users..."</em>.</li>
+                                <li><strong>Gemini 2.5 Flash (Recomendado):</strong> Sugestão do desenvolvedor, contudo, por ser mais antiga, pode não estar disponível para todos os usuários. Caso sua conta não tenha acesso ao 2.5, o sistema alterna automaticamente para o <strong>Gemini 3.6 Flash</strong>.</li>
                                 <li><strong>Gemini 3.5 Flash:</strong> Está sendo descontinuado e incorporado no 3.6. Escolha apenas se os outros estiverem dando erro.</li>
                                 <li><strong>Gemini 3.6 ou 3.8 Flash:</strong> São versões mais recentes e funcionam suficientemente bem, mas são mais tolerantes do que a versão 2.5. Pequenos erros podem passar despercebidos.</li>
                                 <li><strong>Gemini Flash Latest (Automático):</strong> Aponta automaticamente para a versão Flash estável mais atual liberada pelo Google.</li>
                             </ul>
                         </div>
                     </div>
-
-                    <!-- Lite Mode Toggle -->
-                    <div class="form-group" style="border-top: 1px solid var(--border-color); padding-top: 1.5rem; margin-top: 1.5rem;">
-                        <div style="display: flex; align-items: center; justify-content: space-between; gap: 1rem;">
-                            <span class="form-label" style="margin: 0;">Limitar Contexto (Modo Lite)</span>
-                            <label class="switch">
-                                <input type="checkbox" id="lite-mode-toggle" checked>
-                                <span class="slider"></span>
-                            </label>
-                        </div>
-                        <p class="help-text" style="color: var(--danger); font-weight: 600; margin-top: 0.5rem; line-height: 1.4;">
-                            Desabilite o modo lite apenas se você possui um plano pago do Gemini. Se sua conta for gratuita, desabilitar causará erro de limite de cota (Quota Exceeded).
-                        </p>
-                    </div>
                 </div>
             </section>
         </main>
     </div>
 
-    <!-- Seed Create / Rename / Save Modal -->
+    <!-- SFD Create / Rename / Save Modal -->
     <div id="seed-modal-overlay" class="modal-overlay" style="display: none;">
         <div class="glass-card modal-card">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-                <h3 id="seed-modal-title" style="font-family: var(--font-heading); font-size: 1.2rem; color: var(--text-primary);">Nova Semente</h3>
+                <h3 id="seed-modal-title" style="font-family: var(--font-heading); font-size: 1.2rem; color: var(--text-primary);">Nova SFD</h3>
                 <button type="button" id="btn-close-seed-modal" class="btn-icon-close" title="Fechar">&times;</button>
             </div>
+            <p id="seed-modal-hint" class="seed-modal-hint" style="display: none;"></p>
             <form id="form-seed-modal" style="display: flex; flex-direction: column; gap: 1rem;">
                 <div class="form-group" style="margin-bottom: 0;">
-                    <label class="form-label" for="seed-modal-name">Nome da Semente</label>
+                    <label class="form-label" for="seed-modal-name">Nome da SFD</label>
                     <input type="text" id="seed-modal-name" class="form-input" placeholder="Ex: Estoques estratégicos de arroz no Japão" required maxlength="160">
                 </div>
                 <div class="form-group" style="margin-bottom: 0;">
@@ -654,11 +604,118 @@
                 </div>
                 <div style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 0.5rem;">
                     <button type="button" class="btn btn-secondary btn-small" id="btn-cancel-seed-modal">Cancelar</button>
-                    <button type="submit" class="btn btn-primary btn-small" id="btn-submit-seed-modal">Criar Semente</button>
+                    <button type="submit" class="btn btn-primary btn-small" id="btn-submit-seed-modal">Criar SFD</button>
                 </div>
             </form>
         </div>
     </div>
+
+    <!-- API Key Required Modal (Triggered when clicking Avaliar com IA without an API key) -->
+    <div id="apikey-required-modal-overlay" class="modal-overlay" style="display: none;">
+        <div class="glass-card modal-card" style="max-width: 360px; text-align: center; position: relative; padding: 1.75rem 1.5rem;">
+            <button type="button" id="btn-close-apikey-modal" class="btn-icon-close" title="Fechar" style="position: absolute; top: 0.75rem; right: 0.85rem;">&times;</button>
+            <div style="display: flex; flex-direction: column; align-items: center; gap: 1.1rem;">
+                <i class="fa-solid fa-key" style="font-size: 1.9rem; color: var(--warning);"></i>
+                <h3 style="font-family: var(--font-heading); font-size: 1.15rem; color: var(--text-primary); margin: 0;">Chave API Necessária</h3>
+                <button type="button" id="btn-modal-go-to-api-settings" class="btn btn-primary" style="width: 100%; justify-content: center;">
+                    <i class="fa-solid fa-key"></i> Configurar Chave API
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 6th Temporary SFD Created Notice Modal -->
+    <div id="overflow-notice-modal-overlay" class="modal-overlay" style="display: none;">
+        <div class="glass-card modal-card" style="max-width: 430px; text-align: center; position: relative; padding: 1.75rem 1.5rem;">
+            <button type="button" id="btn-close-overflow-modal" class="btn-icon-close" title="Fechar" style="position: absolute; top: 0.75rem; right: 0.85rem;">&times;</button>
+            <div style="display: flex; flex-direction: column; align-items: center; gap: 0.95rem;">
+                <i class="fa-solid fa-hourglass-half" style="font-size: 2rem; color: var(--warning);"></i>
+                <h3 style="font-family: var(--font-heading); font-size: 1.15rem; color: var(--text-primary); margin: 0;">6ª SFD Temporária Criada</h3>
+                <p id="overflow-notice-message" style="font-size: 0.88rem; color: var(--text-secondary); line-height: 1.5; margin: 0;">
+                    Uma SFD temporária foi criada porque os 5 espaços principais já estavam ocupados. Caso nenhuma SFD seja apagada manualmente, a mais antiga será excluída automaticamente dentro de 24 horas.
+                </p>
+                <button type="button" id="btn-ok-overflow-modal" class="btn btn-primary" style="width: 100%; justify-content: center; margin-top: 0.25rem;">
+                    Entendi
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reusable Themed Confirmation Modal (Replaces native window.confirm) -->
+    <div id="confirm-modal-overlay" class="modal-overlay" style="display: none; z-index: 9999;">
+        <div class="glass-card modal-card" style="max-width: 430px; position: relative; padding: 1.65rem 1.5rem;">
+            <button type="button" id="btn-close-confirm-modal" class="btn-icon-close" title="Fechar" style="position: absolute; top: 0.7rem; right: 0.8rem;">&times;</button>
+            <div style="display: flex; align-items: flex-start; gap: 0.85rem; margin-bottom: 1.25rem;">
+                <div id="confirm-modal-icon-wrap" class="confirm-modal-icon-wrap">
+                    <i id="confirm-modal-icon" class="fa-solid fa-circle-question"></i>
+                </div>
+                <div style="flex: 1; min-width: 0; padding-right: 1.2rem;">
+                    <h3 id="confirm-modal-title" style="font-family: var(--font-heading); font-size: 1.08rem; color: var(--text-primary); margin: 0 0 0.4rem 0;">Confirmar ação</h3>
+                    <p id="confirm-modal-message" style="font-size: 0.86rem; color: var(--text-secondary); line-height: 1.5; margin: 0; white-space: pre-line;"></p>
+                </div>
+            </div>
+            <div style="display: flex; justify-content: flex-end; gap: 0.65rem;">
+                <button type="button" class="btn btn-secondary btn-small" id="btn-confirm-cancel">Cancelar</button>
+                <button type="button" class="btn btn-primary btn-small" id="btn-confirm-ok">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Feedback Trigger Button (Bottom Right) -->
+    <button type="button" id="btn-open-feedback" class="floating-feedback-btn" title="Enviar sugestão, dúvida ou relatar erro" aria-label="Enviar feedback">
+        <i class="fa-solid fa-comment-dots"></i>
+        <span>Feedback</span>
+    </button>
+
+    <!-- Feedback Modal (Saves to Supabase "Feedbacks" table) -->
+    <div id="feedback-modal-overlay" class="modal-overlay" style="display: none;">
+        <div class="glass-card modal-card" style="max-width: 460px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+                <h3 style="font-family: var(--font-heading); font-size: 1.15rem; color: var(--text-primary); margin: 0; display: flex; align-items: center; gap: 0.5rem;">
+                    <i class="fa-solid fa-comment-dots" style="color: var(--accent);"></i> Enviar Feedback
+                </h3>
+                <button type="button" id="btn-close-feedback-modal" class="btn-icon-close" title="Fechar">&times;</button>
+            </div>
+            <p style="font-size: 0.82rem; color: var(--text-secondary); margin: 0 0 1rem 0; line-height: 1.45;">
+                Compartilhe sugestões de melhoria, relate erros ou envie dúvidas sobre o Copiloto SFD.
+            </p>
+            <form id="form-feedback-modal" style="display: flex; flex-direction: column; gap: 1rem;">
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label">Tipo de Feedback</label>
+                    <div class="feedback-category-grid" role="radiogroup" aria-label="Tipo de feedback">
+                        <button type="button" class="feedback-cat-btn active" data-category="sugestao" aria-pressed="true">
+                            <i class="fa-solid fa-lightbulb"></i> Sugestão
+                        </button>
+                        <button type="button" class="feedback-cat-btn" data-category="bug" aria-pressed="false">
+                            <i class="fa-solid fa-bug"></i> Relatar Erro
+                        </button>
+                        <button type="button" class="feedback-cat-btn" data-category="duvida" aria-pressed="false">
+                            <i class="fa-solid fa-circle-question"></i> Dúvida
+                        </button>
+                        <button type="button" class="feedback-cat-btn" data-category="elogio" aria-pressed="false">
+                            <i class="fa-solid fa-heart"></i> Elogio
+                        </button>
+                    </div>
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label" for="feedback-message-input">Mensagem</label>
+                    <textarea id="feedback-message-input" class="form-input" rows="4" maxlength="2000" placeholder="Descreva sua sugestão, problema encontrado ou comentário..." required style="resize: vertical;"></textarea>
+                    <div style="display: flex; justify-content: flex-end; margin-top: 0.3rem;">
+                        <span id="feedback-char-count" style="font-size: 0.72rem; color: var(--text-muted);">0 / 2000</span>
+                    </div>
+                </div>
+                <div style="display: flex; justify-content: flex-end; gap: 0.7rem; margin-top: 0.25rem;">
+                    <button type="button" class="btn btn-secondary btn-small" id="btn-cancel-feedback-modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary btn-small" id="btn-submit-feedback">
+                        <i class="fa-solid fa-paper-plane"></i> Enviar Feedback
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notifications Container (Replaces native window.alert) -->
+    <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
 
     <!-- Embedded Classic Version (1.2.1) Overlay - Preserves Active Session -->
     <div id="classic-version-overlay" style="display: none; position: fixed; inset: 0; width: 100vw; height: 100dvh; z-index: 9000; background: var(--bg-main);">
